@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "minimumAccuracy": 0.8,
+  "minimumMacroPrecision": 0.78,
+  "minimumMacroRecall": 0.78,
+  "minimumMacroF1": 0.8,
+  "minimumCompletedPrecision": 0.9,
+  "minimumCompletedRecall": 0.8,
+  "maximumHardNegativeFalseCompleted": 0,
+  "notes": "Completed false positives are the main safety risk. Keep the hard-negative tolerance at zero unless a human reviews the benchmark and updates the risk register."
+}

@@ -1,0 +1,45 @@
+{
+  "bundleKey": "agent-semantic-completion-driver-2026-04-27",
+  "title": "CanDoItAll Agent Semantic Completion Driver",
+  "date": "2026-04-27",
+  "profile": "execution-grade-standalone-driver",
+  "targetSolution": "CanDoItAll.AgentFramework.SemanticCompletion.slnx",
+  "targetProjects": [
+    "src/CanDoItAll.AgentFramework.SemanticCompletion.Driver/CanDoItAll.AgentFramework.SemanticCompletion.Driver.csproj",
+    "src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj",
+    "tests/CanDoItAll.AgentFramework.SemanticCompletion.Tests/CanDoItAll.AgentFramework.SemanticCompletion.Tests.csproj"
+  ],
+  "fixtures": [
+    "fixtures/agent-semantic-completion-intents.json",
+    "fixtures/agent-semantic-completion-benchmark.jsonl",
+    "fixtures/benchmark-thresholds.json"
+  ],
+  "sourceEvidence": [
+    ".github/copilot-instructions.md",
+    "global.json",
+    "Directory.Build.props",
+    "CanDoItAll.slnx",
+    "docs/agent-output-contracts.md",
+    "src/CanDoItAll.AgentFramework.Models/OutputContracts/AgentOutputContracts.cs",
+    "src/Space3D/CanDoItAll.Space3D.Mouse.Driver",
+    "src/Space3D/CanDoItAll.Space3D.Mouse.Sandbox",
+    "tests/CanDoItAll.Tests.Unit/CanDoItAll.Tests.Unit.csproj"
+  ],
+  "hardConstraints": [
+    "Standalone .slnx first; no integration into the main CanDoItAll solution in this bundle.",
+    "Use CanDoItAll project and namespace naming conventions.",
+    "No external services, no cloud calls, no Ollama assumption.",
+    "Default implementation must run on CPU and must not require model files.",
+    "Optional local ONNX/DirectML support may be scaffolded behind explicit provider selection only.",
+    "Do not use an LLM to classify completion status.",
+    "Machine decisions must use typed results, not free-form strings.",
+    "Source-code comments must be in English only."
+  ],
+  "acceptanceGates": [
+    "Release build passes for the standalone solution.",
+    "Unit tests pass for vector math, classifier guardrails, fixture parsing, metrics, and benchmark gate.",
+    "Sandbox benchmark produces deterministic metrics from bundled fixture data.",
+    "Hard negatives containing completion-like words are not accepted as Completed.",
+    "Final implementation report records commands and pass/fail outcomes truthfully."
+  ]
+}

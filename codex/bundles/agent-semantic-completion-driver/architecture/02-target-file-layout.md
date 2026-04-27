@@ -1,0 +1,51 @@
+# Target File Layout
+
+```text
+CanDoItAll.AgentFramework.SemanticCompletion.slnx
+global.json
+Directory.Build.props
+README.md
+src/
+  CanDoItAll.AgentFramework.SemanticCompletion.Driver/
+    CanDoItAll.AgentFramework.SemanticCompletion.Driver.csproj
+    AgentSemanticCompletionStatus.cs
+    AgentSemanticCompletionRequest.cs
+    AgentSemanticCompletionResult.cs
+    IAgentSemanticCompletionDriver.cs
+    DependencyInjection/AgentSemanticCompletionServiceCollectionExtensions.cs
+    Embeddings/AgentTextEmbedding.cs
+    Embeddings/IAgentTextEmbeddingGenerator.cs
+    Embeddings/LocalHashingAgentTextEmbeddingGenerator.cs
+    Embeddings/LocalHashingAgentTextEmbeddingOptions.cs
+    Intents/AgentSemanticCompletionIntent.cs
+    Intents/AgentSemanticCompletionIntentRegistry.cs
+    Intents/AgentSemanticCompletionIntentRegistryLoader.cs
+    Matching/AgentSemanticCompletionClassifier.cs
+    Matching/AgentSemanticCompletionClassifierOptions.cs
+    Matching/AgentSemanticCompletionGuardDetector.cs
+    Matching/AgentSemanticCompletionMatcher.cs
+    Matching/TextNormalizer.cs
+    Metrics/AgentSemanticCompletionBenchmarkCase.cs
+    Metrics/AgentSemanticCompletionBenchmarkRunner.cs
+    Metrics/AgentSemanticCompletionBenchmarkReport.cs
+    Metrics/ConfusionMatrix.cs
+    Vectors/VectorSimilarity.cs
+    Vectors/VectorNormalizer.cs
+  CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/
+    CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj
+    Program.cs
+    Data/agent-semantic-completion-intents.json
+    Data/agent-semantic-completion-benchmark.jsonl
+    Data/benchmark-thresholds.json
+tests/
+  CanDoItAll.AgentFramework.SemanticCompletion.Tests/
+    CanDoItAll.AgentFramework.SemanticCompletion.Tests.csproj
+    Vectors/VectorSimilarityTests.cs
+    Intents/IntentRegistryLoaderTests.cs
+    Matching/AgentSemanticCompletionClassifierTests.cs
+    Metrics/BenchmarkMetricTests.cs
+    Fixtures/BenchmarkFixtureTests.cs
+VALIDATION_REPORT.md
+```
+
+Keep names singular/plural as shown unless implementation clarity requires a small adjustment. Do not create extra projects in this bundle.

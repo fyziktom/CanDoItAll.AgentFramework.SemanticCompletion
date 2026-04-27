@@ -26,7 +26,8 @@ public sealed class OnnxAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerat
         }
 
         _tokenizer = BertWordPieceTokenizer.Load(_options.VocabularyPath);
-        _session = new InferenceSession(_options.ModelPath);
+        using var sessionOptions = CreateSessionOptions(_options);
+        _session = new InferenceSession(_options.ModelPath, sessionOptions);
     }
 
     public ValueTask<AgentTextEmbedding> GenerateAsync(
@@ -35,8 +36,9 @@ public sealed class OnnxAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerat
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var tokens = _tokenizer.Tokenize(text, _options.MaxTokenCount);
-        var dimensions = new[] { 1, _options.MaxTokenCount };
+        var tokens = _tokenizer.Tokenize(text, _options.MaxTokenCount, _options.PadToMaxTokenCount);
+        var tokenCount = tokens.InputIds.Length;
+        var dimensions = new[] { 1, tokenCount };
 
         var inputIds = new DenseTensor<long>(tokens.InputIds.AsMemory(), dimensions);
         var attentionMask = new DenseTensor<long>(tokens.AttentionMask.AsMemory(), dimensions);
@@ -50,7 +52,7 @@ public sealed class OnnxAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerat
         var output = outputs.First(output => string.Equals(output.Name, "last_hidden_state", StringComparison.Ordinal))
             .AsTensor<float>()
             .ToArray();
-        var embedding = MeanPool(output, tokens.AttentionMask, _options.MaxTokenCount);
+        var embedding = MeanPool(output, tokens.AttentionMask, tokenCount);
 
         if (_options.NormalizeOutput)
         {
@@ -97,5 +99,25 @@ public sealed class OnnxAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerat
         }
 
         return pooled;
+    }
+
+    private static SessionOptions CreateSessionOptions(OnnxAgentTextEmbeddingOptions options)
+    {
+        var sessionOptions = new SessionOptions
+        {
+            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
+        };
+
+        if (options.IntraOpThreadCount > 0)
+        {
+            sessionOptions.IntraOpNumThreads = options.IntraOpThreadCount;
+        }
+
+        if (options.InterOpThreadCount > 0)
+        {
+            sessionOptions.InterOpNumThreads = options.InterOpThreadCount;
+        }
+
+        return sessionOptions;
     }
 }

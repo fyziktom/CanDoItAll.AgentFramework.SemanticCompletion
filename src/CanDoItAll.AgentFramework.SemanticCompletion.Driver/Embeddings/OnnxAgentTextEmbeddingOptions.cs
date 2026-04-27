@@ -8,7 +8,13 @@ public sealed class OnnxAgentTextEmbeddingOptions
 
     public string VocabularyFileName { get; set; } = "vocab.txt";
 
-    public int MaxTokenCount { get; set; } = 256;
+    public int MaxTokenCount { get; set; } = 128;
+
+    public bool PadToMaxTokenCount { get; set; }
+
+    public int IntraOpThreadCount { get; set; }
+
+    public int InterOpThreadCount { get; set; }
 
     public bool NormalizeOutput { get; set; } = true;
 

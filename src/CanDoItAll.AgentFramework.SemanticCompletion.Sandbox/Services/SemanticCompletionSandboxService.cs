@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Intents;
@@ -6,9 +7,10 @@ using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Metrics;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.Services;
 
-public sealed class SemanticCompletionSandboxService
+public sealed class SemanticCompletionSandboxService : IDisposable
 {
     private readonly HttpClient _httpClient;
+    private readonly ConcurrentDictionary<SemanticCompletionDriverCacheKey, Lazy<Task<CachedSemanticCompletionDriver>>> _driverCache = new();
 
     public SemanticCompletionSandboxService(HttpClient httpClient)
     {
@@ -22,9 +24,8 @@ public sealed class SemanticCompletionSandboxService
         EmbeddingProviderMode mode,
         CancellationToken cancellationToken = default)
     {
-        var (driver, providerInfo) = await CreateDriverAsync(intentPath, modelDirectory, mode, cancellationToken);
+        var (driver, providerInfo) = await GetCachedDriverAsync(intentPath, modelDirectory, mode, cancellationToken);
         var result = await driver.ClassifyAsync(new AgentSemanticCompletionRequest(text), cancellationToken);
-        DisposeIfNeeded(driver);
         return new SandboxClassificationResult(result, providerInfo);
     }
 
@@ -38,12 +39,11 @@ public sealed class SemanticCompletionSandboxService
     {
         var datasetFullPath = SemanticCompletionSandboxPaths.ResolveExistingFile(datasetPath);
         var thresholdFullPath = SemanticCompletionSandboxPaths.ResolveExistingFile(thresholdPath);
-        var (driver, providerInfo) = await CreateDriverAsync(intentPath, modelDirectory, mode, cancellationToken);
+        var (driver, providerInfo) = await GetCachedDriverAsync(intentPath, modelDirectory, mode, cancellationToken);
         var runner = new AgentSemanticCompletionBenchmarkRunner(driver);
         var cases = await AgentSemanticCompletionBenchmarkRunner.LoadCasesAsync(datasetFullPath, cancellationToken);
         var thresholds = await AgentSemanticCompletionBenchmarkRunner.LoadThresholdsAsync(thresholdFullPath, cancellationToken);
         var report = await runner.RunAsync(cases, cancellationToken);
-        DisposeIfNeeded(driver);
         return new SandboxBenchmarkResult(report, report.GetThresholdFailures(thresholds), providerInfo);
     }
 
@@ -69,14 +69,27 @@ public sealed class SemanticCompletionSandboxService
         return mode switch
         {
             EmbeddingProviderMode.LocalHashing => new EmbeddingProviderInfo("local-hashing-v1", resolvedModelDirectory, onnxAvailable, "Local hashing explicitly selected."),
-            EmbeddingProviderMode.Onnx when onnxAvailable => new EmbeddingProviderInfo("onnx:Xenova/all-MiniLM-L12-v2", resolvedModelDirectory, true, null),
+            EmbeddingProviderMode.Onnx when onnxAvailable => new EmbeddingProviderInfo(ResolveOnnxProviderName(resolvedModelDirectory), resolvedModelDirectory, true, null),
             EmbeddingProviderMode.Onnx => new EmbeddingProviderInfo("onnx-unavailable", resolvedModelDirectory, false, "ONNX was selected but model.onnx or vocab.txt is missing."),
-            _ when onnxAvailable => new EmbeddingProviderInfo("onnx:Xenova/all-MiniLM-L12-v2", resolvedModelDirectory, true, null),
+            _ when onnxAvailable => new EmbeddingProviderInfo(ResolveOnnxProviderName(resolvedModelDirectory), resolvedModelDirectory, true, null),
             _ => new EmbeddingProviderInfo("local-hashing-v1", resolvedModelDirectory, false, "ONNX model assets are not present; using deterministic local fallback."),
         };
     }
 
-    private async ValueTask<(IAgentSemanticCompletionDriver Driver, EmbeddingProviderInfo Provider)> CreateDriverAsync(
+    public void Dispose()
+    {
+        foreach (var lazyDriver in _driverCache.Values)
+        {
+            if (!lazyDriver.IsValueCreated || !lazyDriver.Value.IsCompletedSuccessfully)
+            {
+                continue;
+            }
+
+            lazyDriver.Value.Result.Dispose();
+        }
+    }
+
+    private async ValueTask<(IAgentSemanticCompletionDriver Driver, EmbeddingProviderInfo Provider)> GetCachedDriverAsync(
         string intentPath,
         string modelDirectory,
         EmbeddingProviderMode mode,
@@ -84,7 +97,31 @@ public sealed class SemanticCompletionSandboxService
     {
         var intentFullPath = SemanticCompletionSandboxPaths.ResolveExistingFile(intentPath);
         var providerInfo = GetProviderInfo(modelDirectory, mode);
-        var registry = await AgentSemanticCompletionIntentRegistryLoader.LoadFromFileAsync(intentFullPath, cancellationToken);
+        var key = new SemanticCompletionDriverCacheKey(intentFullPath, providerInfo.ProviderName, providerInfo.ModelDirectory);
+        var lazyDriver = _driverCache.GetOrAdd(key, _ => new Lazy<Task<CachedSemanticCompletionDriver>>(
+            () => CreateCachedDriverAsync(intentFullPath, providerInfo),
+            LazyThreadSafetyMode.ExecutionAndPublication));
+
+        try
+        {
+            return (await lazyDriver.Value.WaitAsync(cancellationToken), providerInfo);
+        }
+        catch
+        {
+            if (lazyDriver.IsValueCreated && lazyDriver.Value.IsFaulted)
+            {
+                _driverCache.TryRemove(key, out _);
+            }
+
+            throw;
+        }
+    }
+
+    private static async Task<CachedSemanticCompletionDriver> CreateCachedDriverAsync(
+        string intentFullPath,
+        EmbeddingProviderInfo providerInfo)
+    {
+        var registry = await AgentSemanticCompletionIntentRegistryLoader.LoadFromFileAsync(intentFullPath, CancellationToken.None);
 
         IAgentTextEmbeddingGenerator embeddingGenerator = providerInfo.ProviderName.StartsWith("onnx:", StringComparison.Ordinal)
             ? new OnnxAgentTextEmbeddingGenerator(new OnnxAgentTextEmbeddingOptions
@@ -93,24 +130,40 @@ public sealed class SemanticCompletionSandboxService
             })
             : new LocalHashingAgentTextEmbeddingGenerator(new LocalHashingAgentTextEmbeddingOptions());
 
-        var classifier = await AgentSemanticCompletionClassifier.CreateAsync(registry, embeddingGenerator, cancellationToken: cancellationToken);
-        return (new DisposableSemanticCompletionDriver(classifier, embeddingGenerator), providerInfo);
+        var classifier = await AgentSemanticCompletionClassifier.CreateAsync(
+            registry,
+            embeddingGenerator,
+            cancellationToken: CancellationToken.None);
+        return new CachedSemanticCompletionDriver(classifier, embeddingGenerator);
     }
 
-    private static void DisposeIfNeeded(IAgentSemanticCompletionDriver driver)
+    private static string ResolveOnnxProviderName(string resolvedModelDirectory)
     {
-        if (driver is IDisposable disposable)
+        var normalizedDirectory = Path.TrimEndingDirectorySeparator(resolvedModelDirectory);
+        var modelName = Path.GetFileName(normalizedDirectory);
+        var ownerName = Path.GetFileName(Path.GetDirectoryName(normalizedDirectory));
+
+        if (string.IsNullOrWhiteSpace(modelName))
         {
-            disposable.Dispose();
+            return "onnx:local-model";
         }
+
+        return string.IsNullOrWhiteSpace(ownerName)
+            ? $"onnx:{modelName}"
+            : $"onnx:{ownerName}/{modelName}";
     }
 
-    private sealed class DisposableSemanticCompletionDriver : IAgentSemanticCompletionDriver, IDisposable
+    private sealed record SemanticCompletionDriverCacheKey(
+        string IntentFullPath,
+        string ProviderName,
+        string ModelDirectory);
+
+    private sealed class CachedSemanticCompletionDriver : IAgentSemanticCompletionDriver, IDisposable
     {
         private readonly IAgentSemanticCompletionDriver _inner;
         private readonly IAgentTextEmbeddingGenerator _embeddingGenerator;
 
-        public DisposableSemanticCompletionDriver(
+        public CachedSemanticCompletionDriver(
             IAgentSemanticCompletionDriver inner,
             IAgentTextEmbeddingGenerator embeddingGenerator)
         {

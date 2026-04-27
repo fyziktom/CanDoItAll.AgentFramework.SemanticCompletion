@@ -11,6 +11,7 @@ dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Re
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model --model-dir .models/Xenova/all-MiniLM-L12-v2
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --text "work is complete"
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- latency --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --iterations 25 --warmup 3
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json
 ```
 
@@ -23,6 +24,17 @@ The ONNX provider targets `Xenova/all-MiniLM-L12-v2` by default and expects:
 - tokenizer/config sidecar files
 
 `download-model` reads `HF_TOKEN`, `HUGGINGFACE_TOKEN`, or `HUGGING_FACE_HUB_TOKEN` when present. Public models can also download without a token. Model files are intentionally ignored by git under `.models/`.
+
+The ONNX provider keeps an `InferenceSession` loaded for the lifetime of the sandbox driver cache. The Blazor SSR sandbox caches drivers by intent file, provider, and model directory, so the first classify against a model pays the model/session and intent-embedding build cost; later classify and benchmark actions reuse the loaded session.
+
+Tokenization uses dynamic sequence lengths by default instead of padding every request to the maximum token count. This keeps short completion-status phrases fast while still truncating very long input at the configured maximum.
+
+To compare the smaller MiniLM model:
+
+```bash
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model --repository Xenova/all-MiniLM-L6-v2 --model-dir .models/Xenova/all-MiniLM-L6-v2
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- latency --embedding onnx --model-dir .models/Xenova/all-MiniLM-L6-v2 --iterations 25 --warmup 3
+```
 
 ## Future CanDoItAll Integration
 

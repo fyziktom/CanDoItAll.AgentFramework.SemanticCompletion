@@ -40,7 +40,7 @@ public sealed class BertWordPieceTokenizer
         return new BertWordPieceTokenizer(vocabulary);
     }
 
-    public BertTokenizationResult Tokenize(string text, int maxTokenCount)
+    public BertTokenizationResult Tokenize(string text, int maxTokenCount, bool padToMaxTokenCount = true)
     {
         if (maxTokenCount < 3)
         {
@@ -70,13 +70,16 @@ public sealed class BertWordPieceTokenizer
         tokenIds.Add(_separatorTokenId);
 
         var attentionMask = Enumerable.Repeat(1L, tokenIds.Count).ToList();
-        while (tokenIds.Count < maxTokenCount)
+        if (padToMaxTokenCount)
         {
-            tokenIds.Add(_paddingTokenId);
-            attentionMask.Add(0);
+            while (tokenIds.Count < maxTokenCount)
+            {
+                tokenIds.Add(_paddingTokenId);
+                attentionMask.Add(0);
+            }
         }
 
-        return new BertTokenizationResult(tokenIds.ToArray(), attentionMask.ToArray(), new long[maxTokenCount]);
+        return new BertTokenizationResult(tokenIds.ToArray(), attentionMask.ToArray(), new long[tokenIds.Count]);
     }
 
     private int GetRequiredTokenId(string token)

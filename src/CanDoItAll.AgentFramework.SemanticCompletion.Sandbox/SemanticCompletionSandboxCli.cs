@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver;
@@ -22,6 +23,7 @@ internal static class SemanticCompletionSandboxCli
     {
         return command.Equals("classify", StringComparison.OrdinalIgnoreCase)
             || command.Equals("benchmark", StringComparison.OrdinalIgnoreCase)
+            || command.Equals("latency", StringComparison.OrdinalIgnoreCase)
             || command.Equals("download-model", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -33,6 +35,7 @@ internal static class SemanticCompletionSandboxCli
             {
                 "classify" => await RunClassifyAsync(args[1..]),
                 "benchmark" => await RunBenchmarkAsync(args[1..]),
+                "latency" => await RunLatencyAsync(args[1..]),
                 "download-model" => await RunDownloadModelAsync(args[1..]),
                 _ => PrintUnknownCommand(args[0]),
             };
@@ -99,6 +102,58 @@ internal static class SemanticCompletionSandboxCli
         return result.Failures.Count == 0 ? 0 : 1;
     }
 
+    private static async Task<int> RunLatencyAsync(string[] args)
+    {
+        var options = ParseOptions(args);
+        var text = GetOption(options, "text") ?? "All requested checks are green and the report has been produced.";
+        var intentPath = GetOption(options, "intents") ?? SemanticCompletionSandboxPaths.DefaultIntentPath;
+        var modelDirectory = GetOption(options, "model-dir") ?? SemanticCompletionSandboxPaths.DefaultModelDirectory;
+        var embeddingMode = ParseEmbeddingMode(GetOption(options, "embedding"));
+        var iterations = ParsePositiveIntOption(options, "iterations", 25);
+        var warmup = ParseNonNegativeIntOption(options, "warmup", 3);
+        var service = CreateService();
+
+        var initialStopwatch = Stopwatch.StartNew();
+        var initial = await service.ClassifyAsync(text, intentPath, modelDirectory, embeddingMode);
+        initialStopwatch.Stop();
+
+        for (var index = 0; index < warmup; index++)
+        {
+            await service.ClassifyAsync(text, intentPath, modelDirectory, embeddingMode);
+        }
+
+        var timings = new double[iterations];
+        SandboxClassificationResult? last = null;
+        for (var index = 0; index < iterations; index++)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            last = await service.ClassifyAsync(text, intentPath, modelDirectory, embeddingMode);
+            stopwatch.Stop();
+            timings[index] = stopwatch.Elapsed.TotalMilliseconds;
+        }
+
+        Array.Sort(timings);
+        var average = timings.Average();
+        var p50 = Percentile(timings, 0.50);
+        var p95 = Percentile(timings, 0.95);
+
+        Console.WriteLine($"Embedding provider: {initial.Provider.ProviderName}");
+        Console.WriteLine($"Model directory: {initial.Provider.ModelDirectory}");
+        Console.WriteLine($"Initial classify including driver build: {initialStopwatch.Elapsed.TotalMilliseconds:N0} ms");
+        Console.WriteLine($"Warmup iterations: {warmup}");
+        Console.WriteLine($"Measured iterations: {iterations}");
+        Console.WriteLine($"Warm classify min: {timings[0]:N1} ms");
+        Console.WriteLine($"Warm classify avg: {average:N1} ms");
+        Console.WriteLine($"Warm classify p50: {p50:N1} ms");
+        Console.WriteLine($"Warm classify p95: {p95:N1} ms");
+        Console.WriteLine($"Warm classify max: {timings[^1]:N1} ms");
+        Console.WriteLine($"Last status: {last?.Result.Status}");
+        Console.WriteLine($"Last decision: {last?.Result.Decision}");
+        Console.WriteLine($"Last score: {last?.Result.Score:F4}");
+
+        return 0;
+    }
+
     private static async Task<int> RunDownloadModelAsync(string[] args)
     {
         var options = ParseOptions(args);
@@ -156,6 +211,41 @@ internal static class SemanticCompletionSandboxCli
             "local" or "hash" or "hashing" => EmbeddingProviderMode.LocalHashing,
             _ => EmbeddingProviderMode.Auto,
         };
+    }
+
+    private static int ParsePositiveIntOption(
+        IReadOnlyDictionary<string, string> options,
+        string name,
+        int defaultValue)
+    {
+        var value = ParseNonNegativeIntOption(options, name, defaultValue);
+        return value > 0 ? value : throw new ArgumentException($"Option '--{name}' must be greater than zero.");
+    }
+
+    private static int ParseNonNegativeIntOption(
+        IReadOnlyDictionary<string, string> options,
+        string name,
+        int defaultValue)
+    {
+        if (!options.TryGetValue(name, out var rawValue))
+        {
+            return defaultValue;
+        }
+
+        return int.TryParse(rawValue, out var value) && value >= 0
+            ? value
+            : throw new ArgumentException($"Option '--{name}' must be a non-negative integer.");
+    }
+
+    private static double Percentile(double[] sortedValues, double percentile)
+    {
+        if (sortedValues.Length == 0)
+        {
+            return 0;
+        }
+
+        var index = Math.Ceiling(percentile * sortedValues.Length) - 1;
+        return sortedValues[Math.Clamp((int)index, 0, sortedValues.Length - 1)];
     }
 
     private static string GetRequiredOption(IReadOnlyDictionary<string, string> options, string name)

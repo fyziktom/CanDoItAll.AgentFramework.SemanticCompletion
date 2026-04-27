@@ -8,7 +8,7 @@ public static class SemanticCompletionSandboxPaths
 
     public static string DefaultThresholdPath => Path.Combine("src", "CanDoItAll.AgentFramework.SemanticCompletion.Sandbox", "Data", "benchmark-thresholds.json");
 
-    public static string DefaultModelDirectory => Path.Combine(".models", "Xenova", "all-MiniLM-L12-v2");
+    public static string DefaultModelDirectory => Path.Combine(".models", "Xenova", "all-MiniLM-L6-v2");
 
     public static string ResolveExistingFile(string path)
     {

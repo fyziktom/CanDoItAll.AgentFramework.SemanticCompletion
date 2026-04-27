@@ -158,7 +158,7 @@ internal static class SemanticCompletionSandboxCli
     {
         var options = ParseOptions(args);
         var modelDirectory = GetOption(options, "model-dir") ?? SemanticCompletionSandboxPaths.DefaultModelDirectory;
-        var repositoryId = GetOption(options, "repository") ?? "Xenova/all-MiniLM-L12-v2";
+        var repositoryId = GetOption(options, "repository") ?? "Xenova/all-MiniLM-L6-v2";
         var service = CreateService();
         var files = await service.DownloadModelAsync(new HuggingFaceModelDownloadOptions
         {

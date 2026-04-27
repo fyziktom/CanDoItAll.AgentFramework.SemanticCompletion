@@ -2,7 +2,7 @@ namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 
 public sealed class OnnxAgentTextEmbeddingOptions
 {
-    public string ModelDirectory { get; set; } = Path.Combine(".models", "Xenova", "all-MiniLM-L12-v2");
+    public string ModelDirectory { get; set; } = Path.Combine(".models", "Xenova", "all-MiniLM-L6-v2");
 
     public string ModelFileName { get; set; } = Path.Combine("onnx", "model.onnx");
 

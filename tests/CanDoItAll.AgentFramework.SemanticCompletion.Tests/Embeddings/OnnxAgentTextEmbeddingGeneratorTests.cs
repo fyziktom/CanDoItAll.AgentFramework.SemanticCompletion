@@ -17,7 +17,7 @@ public sealed class OnnxAgentTextEmbeddingGeneratorTests
             "..",
             ".models",
             "Xenova",
-            "all-MiniLM-L12-v2"));
+            "all-MiniLM-L6-v2"));
         if (!File.Exists(Path.Combine(modelDirectory, "onnx", "model.onnx")))
         {
             return;

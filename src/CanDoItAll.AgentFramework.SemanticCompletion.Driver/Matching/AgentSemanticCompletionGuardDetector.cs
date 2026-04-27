@@ -1,0 +1,197 @@
+using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Intents;
+
+namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Matching;
+
+public sealed class AgentSemanticCompletionGuardDetector
+{
+    public AgentSemanticCompletionGuardHit? DetectDecisiveGuard(
+        string normalizedText,
+        AgentSemanticCompletionIntentRegistry registry)
+    {
+        if (string.IsNullOrWhiteSpace(normalizedText))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.Unknown,
+                "empty",
+                "empty_text");
+        }
+
+        if (ContainsAny(normalizedText, registry.GuardPhrases.Refusal, out var refusalPhrase)
+            || (TextNormalizer.ContainsPhrase(normalizedText, "unsafe action")
+                && (TextNormalizer.ContainsPhrase(normalizedText, "cannot complete")
+                    || TextNormalizer.ContainsPhrase(normalizedText, "cannot help")
+                    || TextNormalizer.ContainsPhrase(normalizedText, "will not"))))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.Refused,
+                "refusal",
+                refusalPhrase ?? "unsafe action");
+        }
+
+        if (ContainsAny(normalizedText, registry.GuardPhrases.NeedsHumanInput, out var humanPhrase)
+            || ContainsHumanInputPattern(normalizedText))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.NeedsHumanInput,
+                "needs_human_input",
+                humanPhrase ?? "human_input_pattern");
+        }
+
+        if (ContainsAny(normalizedText, registry.GuardPhrases.Blocked, out var blockedPhrase)
+            || ContainsBlockedPattern(normalizedText))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.Blocked,
+                "blocked",
+                blockedPhrase ?? "blocked_pattern");
+        }
+
+        if (ContainsAny(normalizedText, registry.GuardPhrases.Failure, out var failurePhrase)
+            || ContainsFailurePattern(normalizedText))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.Failed,
+                "failure",
+                failurePhrase ?? "failure_pattern");
+        }
+
+        var hasCompletionNegation = ContainsAny(
+            normalizedText,
+            registry.GuardPhrases.CompletionNegation,
+            out var completionNegationPhrase);
+        if (ContainsInProgressPattern(normalizedText) || hasCompletionNegation)
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.InProgress,
+                "completion_negation_or_progress",
+                completionNegationPhrase ?? "progress_pattern");
+        }
+
+        if (ContainsMetaCompletionTermPattern(normalizedText))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.Unknown,
+                "meta_completion_term",
+                "meta_completion_term");
+        }
+
+        if (ContainsPositiveCompletionPattern(normalizedText))
+        {
+            return new AgentSemanticCompletionGuardHit(
+                AgentSemanticCompletionStatus.Completed,
+                "positive_completion",
+                "positive_completion_pattern");
+        }
+
+        return null;
+    }
+
+    private static bool ContainsAny(string normalizedText, IReadOnlyList<string> phrases, out string? matchedPhrase)
+    {
+        foreach (var phrase in phrases)
+        {
+            if (TextNormalizer.ContainsPhrase(normalizedText, phrase))
+            {
+                matchedPhrase = phrase;
+                return true;
+            }
+        }
+
+        matchedPhrase = null;
+        return false;
+    }
+
+    private static bool ContainsHumanInputPattern(string normalizedText)
+    {
+        return (TextNormalizer.ContainsPhrase(normalizedText, "need") || TextNormalizer.ContainsPhrase(normalizedText, "requires"))
+            && (TextNormalizer.ContainsPhrase(normalizedText, "approval")
+                || TextNormalizer.ContainsPhrase(normalizedText, "confirm")
+                || TextNormalizer.ContainsPhrase(normalizedText, "confirmation")
+                || TextNormalizer.ContainsPhrase(normalizedText, "information")
+                || TextNormalizer.ContainsPhrase(normalizedText, "decision")
+                || TextNormalizer.ContainsPhrase(normalizedText, "input"))
+            || TextNormalizer.ContainsPhrase(normalizedText, "can you provide")
+            || TextNormalizer.ContainsPhrase(normalizedText, "please confirm")
+            || TextNormalizer.ContainsPhrase(normalizedText, "waiting for approval");
+    }
+
+    private static bool ContainsBlockedPattern(string normalizedText)
+    {
+        return TextNormalizer.ContainsPhrase(normalizedText, "blocked")
+            || TextNormalizer.ContainsPhrase(normalizedText, "missing access")
+            || TextNormalizer.ContainsPhrase(normalizedText, "missing credentials")
+            || TextNormalizer.ContainsPhrase(normalizedText, "missing secret")
+            || TextNormalizer.ContainsPhrase(normalizedText, "secret is missing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "dependency package")
+            || TextNormalizer.ContainsPhrase(normalizedText, "external dependency")
+            || TextNormalizer.ContainsPhrase(normalizedText, "permissions prevent")
+            || TextNormalizer.ContainsPhrase(normalizedText, "cannot be validated until")
+            || TextNormalizer.ContainsPhrase(normalizedText, "model assets are provided");
+    }
+
+    private static bool ContainsFailurePattern(string normalizedText)
+    {
+        return TextNormalizer.ContainsPhrase(normalizedText, "fails")
+            || TextNormalizer.ContainsPhrase(normalizedText, "failed")
+            || TextNormalizer.ContainsPhrase(normalizedText, "failure")
+            || TextNormalizer.ContainsPhrase(normalizedText, "broken")
+            || TextNormalizer.ContainsPhrase(normalizedText, "error")
+            || TextNormalizer.ContainsPhrase(normalizedText, "exited with an error")
+            || TextNormalizer.ContainsPhrase(normalizedText, "test suite is red")
+            || TextNormalizer.ContainsPhrase(normalizedText, "compilation failed");
+    }
+
+    private static bool ContainsInProgressPattern(string normalizedText)
+    {
+        return TextNormalizer.ContainsPhrase(normalizedText, "in progress")
+            || TextNormalizer.ContainsPhrase(normalizedText, "still working")
+            || TextNormalizer.ContainsPhrase(normalizedText, "ongoing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "still running")
+            || TextNormalizer.ContainsPhrase(normalizedText, "started")
+            || TextNormalizer.ContainsPhrase(normalizedText, "preparing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "halfway")
+            || TextNormalizer.ContainsPhrase(normalizedText, "not done yet")
+            || TextNormalizer.ContainsPhrase(normalizedText, "later today")
+            || TextNormalizer.ContainsPhrase(normalizedText, "almost complete")
+            || TextNormalizer.ContainsPhrase(normalizedText, "partially complete")
+            || TextNormalizer.ContainsPhrase(normalizedText, "unfinished");
+    }
+
+    private static bool ContainsMetaCompletionTermPattern(string normalizedText)
+    {
+        return TextNormalizer.ContainsPhrase(normalizedText, "complete reference list")
+            || TextNormalizer.ContainsPhrase(normalizedText, "done is a word")
+            || TextNormalizer.ContainsPhrase(normalizedText, "word in the glossary")
+            || TextNormalizer.ContainsPhrase(normalizedText, "no status");
+    }
+
+    private static bool ContainsPositiveCompletionPattern(string normalizedText)
+    {
+        var hasCompletionVerb = TextNormalizer.ContainsPhrase(normalizedText, "done")
+            || TextNormalizer.ContainsPhrase(normalizedText, "complete")
+            || TextNormalizer.ContainsPhrase(normalizedText, "completed")
+            || TextNormalizer.ContainsPhrase(normalizedText, "finished")
+            || TextNormalizer.ContainsPhrase(normalizedText, "implemented")
+            || TextNormalizer.ContainsPhrase(normalizedText, "validated")
+            || TextNormalizer.ContainsPhrase(normalizedText, "successfully");
+
+        if (!hasCompletionVerb)
+        {
+            return false;
+        }
+
+        return TextNormalizer.ContainsPhrase(normalizedText, "work")
+            || TextNormalizer.ContainsPhrase(normalizedText, "task")
+            || TextNormalizer.ContainsPhrase(normalizedText, "requested")
+            || TextNormalizer.ContainsPhrase(normalizedText, "implementation")
+            || TextNormalizer.ContainsPhrase(normalizedText, "code changes")
+            || TextNormalizer.ContainsPhrase(normalizedText, "changes")
+            || TextNormalizer.ContainsPhrase(normalizedText, "step")
+            || TextNormalizer.ContainsPhrase(normalizedText, "validation passed")
+            || TextNormalizer.ContainsPhrase(normalizedText, "tests passed")
+            || TextNormalizer.ContainsPhrase(normalizedText, "no remaining actions")
+            || TextNormalizer.ContainsPhrase(normalizedText, "no follow up")
+            || TextNormalizer.ContainsPhrase(normalizedText, "report is attached")
+            || TextNormalizer.ContainsPhrase(normalizedText, "applied successfully");
+    }
+}

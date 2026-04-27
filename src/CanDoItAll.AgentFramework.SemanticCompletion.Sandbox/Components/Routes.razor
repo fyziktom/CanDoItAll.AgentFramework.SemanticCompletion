@@ -1,0 +1,19 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <PageScaffold>
+            <Header>
+                <PageHeader Eyebrow="Sandbox" Title="Page not found" />
+            </Header>
+            <ChildContent>
+                <SectionCard Title="Missing route">
+                    <p>The requested sandbox route does not exist.</p>
+                </SectionCard>
+            </ChildContent>
+        </PageScaffold>
+    </NotFound>
+</Router>

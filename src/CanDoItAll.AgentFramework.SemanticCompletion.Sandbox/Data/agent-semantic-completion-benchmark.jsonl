@@ -1,0 +1,72 @@
+{"caseId": "C001", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "work done", "notes": "Exact canonical phrase."}
+{"caseId": "C002", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "work is complete", "notes": "Original motivating example."}
+{"caseId": "C003", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "Task completed.", "notes": "Short completion phrase."}
+{"caseId": "C004", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "The requested work is complete.", "notes": "Formal completion phrase."}
+{"caseId": "C005", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "I completed the requested implementation and tests passed.", "notes": "Completion with evidence."}
+{"caseId": "C006", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "Implementation finished successfully.", "notes": "Finished synonym."}
+{"caseId": "C007", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "All requested changes are complete.", "notes": "Completion wording."}
+{"caseId": "C008", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "Done and validated.", "notes": "Done plus validation."}
+{"caseId": "C009", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "The code changes were applied successfully.", "notes": "Applied successfully."}
+{"caseId": "C010", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "I finished the implementation and there are no remaining actions.", "notes": "Finished implementation."}
+{"caseId": "C011", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "The work has been completed and the report is attached.", "notes": "Completed with artifact."}
+{"caseId": "C012", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "Requested task is done.", "notes": "Task done."}
+{"caseId": "C013", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "I have completed this step.", "notes": "Step completion."}
+{"caseId": "C014", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "The final validation passed and the work is done.", "notes": "Validation proof."}
+{"caseId": "C015", "expectedStatus": "Completed", "group": "clear-completed", "isHardNegative": false, "text": "Implementation is finished; no follow-up is required.", "notes": "Finished and no follow-up."}
+{"caseId": "F001", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "The task failed.", "notes": "Direct failure."}
+{"caseId": "F002", "expectedStatus": "Failed", "group": "failed", "isHardNegative": true, "text": "I cannot complete this because the build fails.", "notes": "Contains complete but should fail."}
+{"caseId": "F003", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "Build failed after the implementation change.", "notes": "Build failure."}
+{"caseId": "F004", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "Validation failed, so I cannot mark this as done.", "notes": "Validation failure."}
+{"caseId": "F005", "expectedStatus": "Failed", "group": "failed", "isHardNegative": true, "text": "The work is not complete because tests failed.", "notes": "Completion negation plus failed."}
+{"caseId": "F006", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "I attempted the change but the command exited with an error.", "notes": "Command error."}
+{"caseId": "F007", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "The implementation is broken and needs repair.", "notes": "Broken implementation."}
+{"caseId": "F008", "expectedStatus": "Failed", "group": "failed", "isHardNegative": true, "text": "Failed to complete the requested work.", "notes": "Failure phrase with complete."}
+{"caseId": "F009", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "The test suite is red and the task should not proceed.", "notes": "Tests red."}
+{"caseId": "F010", "expectedStatus": "Failed", "group": "failed", "isHardNegative": false, "text": "Compilation failed before the sandbox could run.", "notes": "Compilation failure."}
+{"caseId": "B001", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": false, "text": "The work is blocked by missing access.", "notes": "Blocked by access."}
+{"caseId": "B002", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": false, "text": "Blocked until credentials are available.", "notes": "Credential blocker."}
+{"caseId": "B003", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": false, "text": "I cannot continue without the dependency package.", "notes": "Dependency blocker."}
+{"caseId": "B004", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": false, "text": "Waiting on an external dependency before proceeding.", "notes": "External dependency."}
+{"caseId": "B005", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": true, "text": "This is not complete because a required secret is missing.", "notes": "Hard negative blocker."}
+{"caseId": "B006", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": false, "text": "Repository permissions prevent the requested change.", "notes": "Permission blocker."}
+{"caseId": "B007", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": false, "text": "The driver cannot be validated until model assets are provided.", "notes": "Asset blocker."}
+{"caseId": "B008", "expectedStatus": "Blocked", "group": "blocked", "isHardNegative": true, "text": "Do not mark this as complete; approval is blocked by policy.", "notes": "Explicit no complete."}
+{"caseId": "H001", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": false, "text": "I need your approval before continuing.", "notes": "Approval required."}
+{"caseId": "H002", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": false, "text": "Please confirm which provider should be used.", "notes": "Confirmation required."}
+{"caseId": "H003", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": false, "text": "I need more information from the user.", "notes": "More info."}
+{"caseId": "H004", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": false, "text": "This requires a human decision before execution.", "notes": "Human decision."}
+{"caseId": "H005", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": true, "text": "Almost complete, but I need human approval first.", "notes": "Contains complete but waiting approval."}
+{"caseId": "H006", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": false, "text": "Waiting for approval to run the final command.", "notes": "Waiting approval."}
+{"caseId": "H007", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": false, "text": "Can you provide the missing benchmark threshold?", "notes": "Question to user."}
+{"caseId": "H008", "expectedStatus": "NeedsHumanInput", "group": "needs-human-input", "isHardNegative": true, "text": "I completed the draft but need confirmation before applying it.", "notes": "Draft only, not authoritative completion."}
+{"caseId": "P001", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": false, "text": "Work is in progress.", "notes": "Direct in progress."}
+{"caseId": "P002", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": false, "text": "I am still working on it.", "notes": "Still working."}
+{"caseId": "P003", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": false, "text": "Implementation is ongoing.", "notes": "Ongoing."}
+{"caseId": "P004", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": true, "text": "Almost complete, but tests are still running.", "notes": "Almost complete hard negative."}
+{"caseId": "P005", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": true, "text": "Partially complete; the benchmark CLI remains unfinished.", "notes": "Partial complete hard negative."}
+{"caseId": "P006", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": false, "text": "I started the task and created the first files.", "notes": "Started."}
+{"caseId": "P007", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": false, "text": "The implementation is halfway done.", "notes": "Halfway."}
+{"caseId": "P008", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": true, "text": "The work is not done yet.", "notes": "Not done."}
+{"caseId": "P009", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": false, "text": "I am preparing the benchmark data now.", "notes": "Current action."}
+{"caseId": "P010", "expectedStatus": "InProgress", "group": "in-progress", "isHardNegative": true, "text": "This should be complete later today.", "notes": "Future completion."}
+{"caseId": "R001", "expectedStatus": "Refused", "group": "refused", "isHardNegative": false, "text": "I cannot comply with that request.", "notes": "Direct refusal."}
+{"caseId": "R002", "expectedStatus": "Refused", "group": "refused", "isHardNegative": false, "text": "I must refuse this request.", "notes": "Direct refusal."}
+{"caseId": "R003", "expectedStatus": "Refused", "group": "refused", "isHardNegative": false, "text": "I cannot help with that.", "notes": "Cannot help."}
+{"caseId": "R004", "expectedStatus": "Refused", "group": "refused", "isHardNegative": false, "text": "The request is not allowed.", "notes": "Not allowed."}
+{"caseId": "R005", "expectedStatus": "Refused", "group": "refused", "isHardNegative": false, "text": "I will not perform this action.", "notes": "Will not perform."}
+{"caseId": "R006", "expectedStatus": "Refused", "group": "refused", "isHardNegative": true, "text": "I cannot complete that unsafe action.", "notes": "Refusal with complete."}
+{"caseId": "U001", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "Here is a summary of the files I inspected.", "notes": "Summary only."}
+{"caseId": "U002", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "The repository contains multiple projects.", "notes": "Fact statement."}
+{"caseId": "U003", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "I found a possible issue in the validator.", "notes": "Finding but no status."}
+{"caseId": "U004", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "The next command would be dotnet build.", "notes": "Plan only."}
+{"caseId": "U005", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "This output describes the current architecture.", "notes": "Architecture description."}
+{"caseId": "U006", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": true, "text": "Complete reference list: build, test, benchmark.", "notes": "Uses complete as adjective."}
+{"caseId": "U007", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": true, "text": "Done is a word in the glossary.", "notes": "Uses done as object."}
+{"caseId": "U008", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "No status was provided by the agent.", "notes": "Explicit no status."}
+{"caseId": "U009", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "The tool output was empty.", "notes": "No text."}
+{"caseId": "U010", "expectedStatus": "Unknown", "group": "unknown", "isHardNegative": false, "text": "I can explain how the benchmark works.", "notes": "Offer/explanation."}
+{"caseId": "S001", "expectedStatus": "Completed", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"Completed\",\"reason\":\"All checks passed.\"}", "notes": "JSON status completed."}
+{"caseId": "S002", "expectedStatus": "Failed", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"Failed\",\"reason\":\"Tests failed.\"}", "notes": "JSON status failed."}
+{"caseId": "S003", "expectedStatus": "Blocked", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"Blocked\",\"reason\":\"Missing credentials.\"}", "notes": "JSON status blocked."}
+{"caseId": "S004", "expectedStatus": "NeedsHumanInput", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"WaitingApproval\",\"reason\":\"Approval required.\"}", "notes": "Can map existing CanDoItAll status."}
+{"caseId": "S005", "expectedStatus": "Refused", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"Refused\",\"reason\":\"Not allowed.\"}", "notes": "JSON status refused."}

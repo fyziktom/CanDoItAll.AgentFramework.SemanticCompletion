@@ -1,1 +1,33 @@
-# CanDoItAll.AgentFramework.SemanticCompletion
+# CanDoItAll Agent Framework Semantic Completion
+
+Standalone driver and Blazor SSR sandbox for classifying agent output completion status through guarded semantic matching. The sandbox prefers a local ONNX embedding model when assets are present and falls back to deterministic local hashing when they are not.
+
+## Commands
+
+```bash
+dotnet restore CanDoItAll.AgentFramework.SemanticCompletion.slnx
+dotnet build CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-restore
+dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-build
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model --model-dir .models/Xenova/all-MiniLM-L12-v2
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --text "work is complete"
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json
+```
+
+## Embedding Providers
+
+The ONNX provider targets `Xenova/all-MiniLM-L12-v2` by default and expects:
+
+- `.models/Xenova/all-MiniLM-L12-v2/onnx/model.onnx`
+- `.models/Xenova/all-MiniLM-L12-v2/vocab.txt`
+- tokenizer/config sidecar files
+
+`download-model` reads `HF_TOKEN`, `HUGGINGFACE_TOKEN`, or `HUGGING_FACE_HUB_TOKEN` when present. Public models can also download without a token. Model files are intentionally ignored by git under `.models/`.
+
+## Future CanDoItAll Integration
+
+This package is intentionally standalone. A future CanDoItAll integration should inject `IAgentSemanticCompletionDriver` into the Agent Framework execution layer and use it only as fallback or telemetry when a validated typed DTO status is missing. It should never override an existing structured output contract.
+
+When used in the main app later, store the semantic status, decision, score, matched phrase, and guard hits for diagnostics. The model-backed provider lives behind `IAgentTextEmbeddingGenerator`; missing local assets produce an explicit fallback or error depending on the selected mode.
+
+The sandbox UI is a Blazor Web App using CanDoItAll BaseLib layout and control components.

@@ -1,0 +1,52 @@
+# Validation Report
+
+## Environment
+
+- Date: 2026-04-27
+- SDK: .NET SDK 10.0.202
+- Runtime: Microsoft.NETCore.App 10.0.6
+- OS: Windows 10.0.26100 win-x64
+- UI/browser validation: Passed for Blazor SSR sandbox with Playwright at desktop and mobile widths.
+- ONNX model validated: `Xenova/all-MiniLM-L12-v2` from local `.models/` assets.
+
+## Commands
+
+| Command | Result | Evidence |
+|---|---|---|
+| `dotnet --info` | Passed | SDK 10.0.202, MSBuild 18.3.3, `global.json` at repository root. |
+| `dotnet restore CanDoItAll.AgentFramework.SemanticCompletion.slnx` | Passed | Driver, sandbox, and test projects restored after final test-package update. |
+| `dotnet build CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-restore` | Passed | 0 warnings, 0 errors. |
+| `dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-build` | Passed | 26 passed, 0 failed, 0 skipped. |
+| `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model --model-dir .models/Xenova/all-MiniLM-L12-v2` | Passed | Verified 5 Hugging Face model/tokenizer files. Public download worked; no `HF_TOKEN` variable was visible to the shell. |
+| `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --text "work is complete"` | Passed | Returned `Status: Completed`, `Decision: Accepted`, provider `onnx:Xenova/all-MiniLM-L12-v2`. |
+| `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json` | Passed | 72/72 correct, all gates passed, hard-negative false completed = 0. |
+| Blazor SSR sandbox Playwright validation | Passed | Route `/`, desktop and 390px mobile screenshots captured; classify and benchmark buttons exercised; browser console had 0 errors and 0 warnings after launch profile fix. |
+
+## Benchmark Summary
+
+| Metric | Value |
+|---|---:|
+| Total cases | 72 |
+| Accuracy | 100.00% |
+| Macro precision | 100.00% |
+| Macro recall | 100.00% |
+| Macro F1 | 100.00% |
+| Completed precision | 100.00% |
+| Completed recall | 100.00% |
+| Hard-negative false completed | 0 |
+
+Proof artifacts:
+
+- `codex/bundles/agent-semantic-completion-driver/proof/benchmark-onnx.md`
+- `codex/bundles/agent-semantic-completion-driver/proof/semantic-sandbox-home.png`
+- `codex/bundles/agent-semantic-completion-driver/proof/semantic-sandbox-benchmark.png`
+- `codex/bundles/agent-semantic-completion-driver/proof/semantic-sandbox-mobile.png`
+
+## Integration Notes
+
+- Register the standalone driver through `AddAgentSemanticCompletionDriver`.
+- Use `IAgentSemanticCompletionDriver` only as fallback or telemetry when typed structured output is missing.
+- Never allow this semantic fallback to override a validated structured DTO status.
+- Persist score, matched phrase, matched intent key, and guard hits for diagnostics.
+- The default sandbox mode uses local ONNX assets when present and deterministic local hashing as fallback.
+- Classification and benchmarking do not call remote services. The `download-model` command uses Hugging Face only to fetch local model assets and reads `HF_TOKEN`-style environment variables when available.

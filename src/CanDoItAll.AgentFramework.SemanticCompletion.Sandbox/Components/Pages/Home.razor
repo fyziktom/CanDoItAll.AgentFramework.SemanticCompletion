@@ -1,0 +1,250 @@
+@page "/"
+@inject SemanticCompletionSandboxService Sandbox
+
+<PageTitle>Semantic Completion Sandbox</PageTitle>
+
+<PageScaffold Mode="PageScaffoldMode.FocusWorkbench">
+    <Header>
+        <PageHeader Eyebrow="Agent Framework"
+                    Title="Semantic completion sandbox"
+                    Description="Classify free-form agent output with guarded semantic matching and inspect the benchmark gate.">
+            <Actions>
+                <Button Text="Classify" Click="ClassifyAsync" IsBusy="@isClassifying" />
+                <Button Text="Benchmark" ButtonStyle="ButtonStyle.Light" Click="BenchmarkAsync" IsBusy="@isBenchmarking" />
+            </Actions>
+        </PageHeader>
+    </Header>
+
+    <ChildContent>
+        <SummaryTiles ColumnsSm="2" ColumnsXl="4">
+            <SummaryTile Label="Provider" Value="@providerInfo.ProviderName" HelperText="@ProviderHelperText" Tone="@ProviderTone" />
+            <SummaryTile Label="Status" Value="@lastStatus" HelperText="Most recent classification status." Tone="@StatusTone" />
+            <SummaryTile Label="Benchmark" Value="@benchmarkAccuracy" HelperText="Accuracy from the latest benchmark run." Tone="@BenchmarkTone" />
+            <SummaryTile Label="Hard negatives" Value="@hardNegativeFalseCompleted" HelperText="False completed classifications on hard-negative rows." Tone="@HardNegativeTone" />
+        </SummaryTiles>
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <Alert AlertStyle="AlertStyle.Danger">
+                <strong>Sandbox action failed.</strong> @errorMessage
+            </Alert>
+        }
+
+        <Grid Gap="LayoutGap.XXLarge" ColumnsLg="2">
+            <SectionCard Title="Classifier input" Description="Submit representative agent output and inspect the typed decision returned by the driver.">
+                <Stack GapScale="LayoutGap.Medium" AlignItems="AlignItems.Stretch">
+                    <FormField Text="Agent output">
+                        <TextArea Rows="7" Immediate="true" @bind-Value="inputText" />
+                    </FormField>
+
+                    <Grid Gap="LayoutGap.Medium" ColumnsMd="2">
+                        <FormField Text="Intent fixture">
+                            <TextBox Immediate="true" @bind-Value="intentPath" />
+                        </FormField>
+                        <FormField Text="Model directory">
+                            <TextBox Immediate="true" @bind-Value="modelDirectory" />
+                        </FormField>
+                    </Grid>
+
+                    <Stack Orientation="Orientation.Horizontal"
+                           Wrap="FlexWrap.Wrap"
+                           GapScale="LayoutGap.Small">
+                        <Button Text="Auto provider" ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.Auto)" Click="@(() => SetMode(EmbeddingProviderMode.Auto))" />
+                        <Button Text="ONNX" ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.Onnx)" Click="@(() => SetMode(EmbeddingProviderMode.Onnx))" />
+                        <Button Text="Local hash" ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.LocalHashing)" Click="@(() => SetMode(EmbeddingProviderMode.LocalHashing))" />
+                        <Button Text="Download model" ButtonStyle="ButtonStyle.Light" Click="DownloadModelAsync" IsBusy="@isDownloading" />
+                    </Stack>
+                </Stack>
+            </SectionCard>
+
+            <SectionCard Title="Classification result" Description="The driver returns a typed status, decision, score, matched phrase, and guard hits.">
+                @if (classification is null)
+                {
+                    <EmptyState Eyebrow="Ready"
+                                Title="No classification yet"
+                                Description="Run the sample text or paste an agent response to see the driver output." />
+                }
+                else
+                {
+                    <Stack GapScale="LayoutGap.Medium" AlignItems="AlignItems.Stretch">
+                        <Stack Orientation="Orientation.Horizontal"
+                               Wrap="FlexWrap.Wrap"
+                               GapScale="LayoutGap.Small">
+                            <StatusBadge Text="@classification.Result.Status.ToString()" Tone="@StatusTone" />
+                            <StatusBadge Text="@classification.Result.Decision.ToString()" Tone="info" />
+                            <StatusBadge Text="@classification.Provider.ProviderName" Tone="@ProviderTone" />
+                        </Stack>
+                        <Grid Gap="LayoutGap.Small" ColumnsSm="2">
+                            <SummaryTile Label="Score" Value="@classification.Result.Score.ToString("F4")" Compact="true" />
+                            <SummaryTile Label="Margin" Value="@classification.Result.Margin.ToString("F4")" Compact="true" />
+                            <SummaryTile Label="Intent" Value="@DisplayValue(classification.Result.MatchedIntentKey)" Compact="true" />
+                            <SummaryTile Label="Phrase" Value="@DisplayValue(classification.Result.MatchedPhrase)" Compact="true" />
+                        </Grid>
+                        <div class="scd-result-list">
+                            <p class="scd-label">Guard hits</p>
+                            @if (classification.Result.GuardHits.Count == 0)
+                            {
+                                <p class="scd-muted">None</p>
+                            }
+                            else
+                            {
+                                @foreach (var hit in classification.Result.GuardHits)
+                                {
+                                    <StatusBadge Text="@hit" Tone="info" />
+                                }
+                            }
+                        </div>
+                    </Stack>
+                }
+            </SectionCard>
+        </Grid>
+
+        <SectionCard Title="Benchmark gate" Description="Run the prepared fixture set against the selected provider and inspect safety metrics.">
+            <Stack GapScale="LayoutGap.Medium" AlignItems="AlignItems.Stretch">
+                <Grid Gap="LayoutGap.Medium" ColumnsMd="3">
+                    <FormField Text="Dataset">
+                        <TextBox Immediate="true" @bind-Value="datasetPath" />
+                    </FormField>
+                    <FormField Text="Thresholds">
+                        <TextBox Immediate="true" @bind-Value="thresholdPath" />
+                    </FormField>
+                    <FormField Text="Selected provider">
+                        <TextBox ReadOnly="true" Value="@providerInfo.ProviderName" />
+                    </FormField>
+                </Grid>
+
+                @if (benchmark is not null)
+                {
+                    <SummaryTiles ColumnsSm="2" ColumnsXl="4">
+                        <SummaryTile Label="Cases" Value="@benchmark.Report.TotalCases.ToString()" />
+                        <SummaryTile Label="Macro F1" Value="@benchmark.Report.MacroF1.ToString("P2")" Tone="@BenchmarkTone" />
+                        <SummaryTile Label="Completed precision" Value="@benchmark.Report.CompletedPrecision.ToString("P2")" Tone="@BenchmarkTone" />
+                        <SummaryTile Label="Completed recall" Value="@benchmark.Report.CompletedRecall.ToString("P2")" Tone="@BenchmarkTone" />
+                    </SummaryTiles>
+
+                    <div class="scd-table-wrap">
+                        <table class="scd-table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var metric in benchmark.Report.PerStatusMetrics)
+                                {
+                                    <tr>
+                                        <td>@metric.Status</td>
+                                        <td>@metric.Precision.ToString("P2")</td>
+                                        <td>@metric.Recall.ToString("P2")</td>
+                                        <td>@metric.F1.ToString("P2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <EmptyState Eyebrow="Benchmark"
+                                Title="No run captured"
+                                Description="Run the benchmark to see accuracy, macro metrics, and hard-negative safety." />
+                }
+            </Stack>
+        </SectionCard>
+    </ChildContent>
+</PageScaffold>
+
+@code {
+    private string inputText = "work is complete";
+    private string intentPath = SemanticCompletionSandboxPaths.DefaultIntentPath;
+    private string datasetPath = SemanticCompletionSandboxPaths.DefaultDatasetPath;
+    private string thresholdPath = SemanticCompletionSandboxPaths.DefaultThresholdPath;
+    private string modelDirectory = SemanticCompletionSandboxPaths.DefaultModelDirectory;
+    private EmbeddingProviderMode embeddingMode = EmbeddingProviderMode.Auto;
+    private EmbeddingProviderInfo providerInfo = new("local-hashing-v1", SemanticCompletionSandboxPaths.DefaultModelDirectory, false, null);
+    private SandboxClassificationResult? classification;
+    private SandboxBenchmarkResult? benchmark;
+    private string? errorMessage;
+    private bool isClassifying;
+    private bool isBenchmarking;
+    private bool isDownloading;
+
+    private string lastStatus => classification?.Result.Status.ToString() ?? "Ready";
+    private string benchmarkAccuracy => benchmark?.Report.Accuracy.ToString("P2") ?? "Not run";
+    private string hardNegativeFalseCompleted => benchmark?.Report.HardNegativeFalseCompleted.ToString() ?? "Not run";
+    private string ProviderTone => providerInfo.ProviderName.StartsWith("onnx:", StringComparison.Ordinal) ? "success" : "warning";
+    private string ProviderHelperText => providerInfo.FallbackReason ?? "Using local ONNX model assets for embeddings.";
+    private string StatusTone => classification?.Result.Status == AgentSemanticCompletionStatus.Completed ? "success" : "info";
+    private string BenchmarkTone => benchmark is not null && benchmark.Failures.Count == 0 ? "success" : "warning";
+    private string HardNegativeTone => benchmark?.Report.HardNegativeFalseCompleted == 0 ? "success" : "danger";
+
+    protected override void OnInitialized()
+    {
+        providerInfo = Sandbox.GetProviderInfo(modelDirectory, embeddingMode);
+    }
+
+    private async Task ClassifyAsync()
+    {
+        await RunActionAsync(async () =>
+        {
+            isClassifying = true;
+            classification = await Sandbox.ClassifyAsync(inputText, intentPath, modelDirectory, embeddingMode);
+            providerInfo = classification.Provider;
+        }, () => isClassifying = false);
+    }
+
+    private async Task BenchmarkAsync()
+    {
+        await RunActionAsync(async () =>
+        {
+            isBenchmarking = true;
+            benchmark = await Sandbox.RunBenchmarkAsync(datasetPath, intentPath, thresholdPath, modelDirectory, embeddingMode);
+            providerInfo = benchmark.Provider;
+        }, () => isBenchmarking = false);
+    }
+
+    private async Task DownloadModelAsync()
+    {
+        await RunActionAsync(async () =>
+        {
+            isDownloading = true;
+            await Sandbox.DownloadModelAsync(new HuggingFaceModelDownloadOptions
+            {
+                OutputDirectory = modelDirectory,
+            });
+            providerInfo = Sandbox.GetProviderInfo(modelDirectory, embeddingMode);
+        }, () => isDownloading = false);
+    }
+
+    private async Task RunActionAsync(Func<Task> action, Action complete)
+    {
+        errorMessage = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception exception)
+        {
+            errorMessage = exception.Message;
+        }
+        finally
+        {
+            complete();
+        }
+    }
+
+    private void SetMode(EmbeddingProviderMode mode)
+    {
+        embeddingMode = mode;
+        providerInfo = Sandbox.GetProviderInfo(modelDirectory, embeddingMode);
+    }
+
+    private ButtonStyle ResolveModeStyle(EmbeddingProviderMode mode)
+        => embeddingMode == mode ? ButtonStyle.Primary : ButtonStyle.Light;
+
+    private static string DisplayValue(string value)
+        => string.IsNullOrWhiteSpace(value) ? "None" : value;
+}

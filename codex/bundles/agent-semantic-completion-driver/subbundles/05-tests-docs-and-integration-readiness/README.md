@@ -28,3 +28,22 @@ Document the likely future adapter path:
 - use it only as fallback/telemetry when typed structured output is missing,
 - never let it override a validated typed DTO,
 - store score, matched phrase, and guard hits for diagnostics.
+
+## Execution status
+
+Status: `Completed`
+
+Entry gate: Passed. Phase 04 proof was complete, and this phase owns R08/R09 final validation, documentation, and integration readiness.
+
+Closure gate: Passed. Added `VALIDATION_REPORT.md`, root README integration notes, DI registration proof, full prepared benchmark integration proof, ONNX provider proof, Blazor SSR sandbox proof, and final benchmark artifacts.
+
+Proof:
+
+- `dotnet --info` - passed; SDK 10.0.202.
+- `dotnet restore CanDoItAll.AgentFramework.SemanticCompletion.slnx` - passed.
+- `dotnet build CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-restore` - passed with 0 warnings and 0 errors.
+- `dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-build` - passed 26 tests.
+- `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model --model-dir .models/Xenova/all-MiniLM-L12-v2` - verified 5 Hugging Face model/tokenizer files.
+- `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --text "work is complete"` - returned `Status: Completed` with provider `onnx:Xenova/all-MiniLM-L12-v2`.
+- `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json` - passed gates with 72/72 correct and 0 hard-negative false completed cases.
+- Playwright browser validation - route `/`, desktop and 390px mobile, classify and benchmark actions exercised, browser console 0 errors and 0 warnings.

@@ -65,6 +65,6 @@ The driver must correctly classify outputs such as:
 ## Validation summary
 
 - Bundle preparation status: `Prepared`
-- Execution status: `Not started`
-- UI/browser validation: `N/A - console driver and sandbox only`
-- Benchmark fixture status: `Prepared`
+- Execution status: `Completed`
+- UI/browser validation: `Completed - Blazor SSR sandbox validated with Playwright desktop and mobile screenshots`
+- Benchmark fixture status: `Completed - ONNX provider 72/72 benchmark cases correct, 0 hard-negative false completed`

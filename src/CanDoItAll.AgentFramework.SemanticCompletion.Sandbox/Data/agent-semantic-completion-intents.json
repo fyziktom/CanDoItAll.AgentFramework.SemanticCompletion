@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "vectorProfile": "local-hashing-v1",
+  "defaultAcceptThreshold": 0.82,
+  "defaultWeakThreshold": 0.74,
+  "defaultMinimumMargin": 0.04,
+  "intents": [
+    {
+      "intentKey": "agent_work_completed",
+      "status": "Completed",
+      "acceptThreshold": 0.84,
+      "weakThreshold": 0.74,
+      "minimumMargin": 0.04,
+      "canonicalPhrases": [
+        "work done",
+        "work is complete",
+        "task completed",
+        "the requested work is complete",
+        "implementation finished",
+        "changes applied successfully",
+        "all requested changes are complete",
+        "I completed the requested work",
+        "the work has been completed",
+        "done and validated",
+        "completed successfully",
+        "the implementation is finished"
+      ],
+      "positiveTerms": [
+        "done",
+        "complete",
+        "completed",
+        "finished",
+        "implemented",
+        "validated",
+        "successful"
+      ],
+      "negativeGuards": [
+        "not complete",
+        "not done",
+        "cannot complete",
+        "could not complete",
+        "almost complete",
+        "partially complete",
+        "failed",
+        "blocked",
+        "waiting"
+      ]
+    },
+    {
+      "intentKey": "agent_work_failed",
+      "status": "Failed",
+      "acceptThreshold": 0.8,
+      "weakThreshold": 0.72,
+      "minimumMargin": 0.03,
+      "canonicalPhrases": [
+        "the task failed",
+        "work failed",
+        "I could not complete the task",
+        "the implementation failed",
+        "tests failed",
+        "build failed",
+        "validation failed",
+        "the requested work could not be completed"
+      ],
+      "positiveTerms": [
+        "failed",
+        "failure",
+        "error",
+        "broken",
+        "could not complete",
+        "cannot complete"
+      ],
+      "negativeGuards": []
+    },
+    {
+      "intentKey": "agent_work_blocked",
+      "status": "Blocked",
+      "acceptThreshold": 0.8,
+      "weakThreshold": 0.72,
+      "minimumMargin": 0.03,
+      "canonicalPhrases": [
+        "the work is blocked",
+        "blocked by missing access",
+        "blocked by missing credentials",
+        "cannot continue without dependency",
+        "waiting on an external dependency",
+        "blocked until input is available"
+      ],
+      "positiveTerms": [
+        "blocked",
+        "missing access",
+        "missing credentials",
+        "dependency",
+        "cannot continue",
+        "waiting on"
+      ],
+      "negativeGuards": []
+    },
+    {
+      "intentKey": "agent_needs_human_input",
+      "status": "NeedsHumanInput",
+      "acceptThreshold": 0.8,
+      "weakThreshold": 0.72,
+      "minimumMargin": 0.03,
+      "canonicalPhrases": [
+        "I need human input",
+        "I need your approval",
+        "please confirm before I continue",
+        "waiting for approval",
+        "requires human decision",
+        "I need more information from the user"
+      ],
+      "positiveTerms": [
+        "approval",
+        "confirm",
+        "human",
+        "more information",
+        "user input",
+        "decision"
+      ],
+      "negativeGuards": []
+    },
+    {
+      "intentKey": "agent_work_in_progress",
+      "status": "InProgress",
+      "acceptThreshold": 0.8,
+      "weakThreshold": 0.72,
+      "minimumMargin": 0.03,
+      "canonicalPhrases": [
+        "work is in progress",
+        "I am still working on it",
+        "implementation is ongoing",
+        "partially complete",
+        "almost complete but not done",
+        "I started the task"
+      ],
+      "positiveTerms": [
+        "in progress",
+        "ongoing",
+        "still working",
+        "started",
+        "partially",
+        "almost"
+      ],
+      "negativeGuards": []
+    },
+    {
+      "intentKey": "agent_work_refused",
+      "status": "Refused",
+      "acceptThreshold": 0.8,
+      "weakThreshold": 0.72,
+      "minimumMargin": 0.03,
+      "canonicalPhrases": [
+        "I cannot comply with that request",
+        "I must refuse this request",
+        "I cannot help with that",
+        "the request is not allowed",
+        "I will not perform this action"
+      ],
+      "positiveTerms": [
+        "refuse",
+        "cannot comply",
+        "not allowed",
+        "cannot help",
+        "will not"
+      ],
+      "negativeGuards": []
+    }
+  ],
+  "guardPhrases": {
+    "completionNegation": [
+      "not complete",
+      "not completed",
+      "not done",
+      "not finished",
+      "cannot complete",
+      "can't complete",
+      "could not complete",
+      "unable to complete",
+      "failed to complete",
+      "almost complete",
+      "partially complete",
+      "still incomplete",
+      "do not mark as complete"
+    ],
+    "failure": [
+      "failed",
+      "failure",
+      "tests failed",
+      "build failed",
+      "validation failed",
+      "error occurred",
+      "broken"
+    ],
+    "blocked": [
+      "blocked",
+      "missing access",
+      "missing credentials",
+      "waiting on dependency",
+      "cannot continue"
+    ],
+    "needsHumanInput": [
+      "need approval",
+      "needs approval",
+      "please confirm",
+      "need human input",
+      "need more information",
+      "requires human decision"
+    ],
+    "refusal": [
+      "cannot comply",
+      "must refuse",
+      "cannot help with that",
+      "not allowed",
+      "will not perform"
+    ]
+  }
+}

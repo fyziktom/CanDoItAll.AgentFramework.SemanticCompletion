@@ -1,0 +1,53 @@
+html,
+body {
+    min-height: 100%;
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.scd-label {
+    margin: 0 0 .35rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: #475569;
+}
+
+.scd-muted {
+    margin: 0;
+    color: #64748b;
+}
+
+.scd-result-list {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .45rem;
+}
+
+.scd-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.scd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+}
+
+.scd-table th,
+.scd-table td {
+    padding: .65rem .75rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.scd-table th {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: #475569;
+}

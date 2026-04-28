@@ -25,6 +25,17 @@ public static class AgentSemanticCompletionServiceCollectionExtensions
 
     public static IServiceCollection AddAgentSemanticCompletionDriver(
         this IServiceCollection services,
+        Action<LocalHashingAgentTextEmbeddingOptions>? configureEmbedding = null,
+        Action<AgentSemanticCompletionClassifierOptions>? configureClassifier = null)
+    {
+        return services.AddAgentSemanticCompletionDriver(
+            AgentSemanticCompletionDefaultIntents.CreateCanDoItAllRegistry(),
+            configureEmbedding,
+            configureClassifier);
+    }
+
+    public static IServiceCollection AddAgentSemanticCompletionDriver(
+        this IServiceCollection services,
         AgentSemanticCompletionIntentRegistry registry,
         Action<LocalHashingAgentTextEmbeddingOptions>? configureEmbedding = null,
         Action<AgentSemanticCompletionClassifierOptions>? configureClassifier = null)

@@ -95,11 +95,11 @@ public sealed class SemanticCompletionSandboxService : IDisposable
         EmbeddingProviderMode mode,
         CancellationToken cancellationToken)
     {
-        var intentFullPath = SemanticCompletionSandboxPaths.ResolveExistingFile(intentPath);
+        var intentReference = ResolveIntentReference(intentPath);
         var providerInfo = GetProviderInfo(modelDirectory, mode);
-        var key = new SemanticCompletionDriverCacheKey(intentFullPath, providerInfo.ProviderName, providerInfo.ModelDirectory);
+        var key = new SemanticCompletionDriverCacheKey(intentReference, providerInfo.ProviderName, providerInfo.ModelDirectory);
         var lazyDriver = _driverCache.GetOrAdd(key, _ => new Lazy<Task<CachedSemanticCompletionDriver>>(
-            () => CreateCachedDriverAsync(intentFullPath, providerInfo),
+            () => CreateCachedDriverAsync(intentReference, providerInfo),
             LazyThreadSafetyMode.ExecutionAndPublication));
 
         try
@@ -118,10 +118,12 @@ public sealed class SemanticCompletionSandboxService : IDisposable
     }
 
     private static async Task<CachedSemanticCompletionDriver> CreateCachedDriverAsync(
-        string intentFullPath,
+        string intentReference,
         EmbeddingProviderInfo providerInfo)
     {
-        var registry = await AgentSemanticCompletionIntentRegistryLoader.LoadFromFileAsync(intentFullPath, CancellationToken.None);
+        var registry = AgentSemanticCompletionDefaultIntents.IsCanDoItAllRegistryReference(intentReference)
+            ? AgentSemanticCompletionDefaultIntents.CreateCanDoItAllRegistry()
+            : await AgentSemanticCompletionIntentRegistryLoader.LoadFromFileAsync(intentReference, CancellationToken.None);
 
         IAgentTextEmbeddingGenerator embeddingGenerator = providerInfo.ProviderName.StartsWith("onnx:", StringComparison.Ordinal)
             ? new OnnxAgentTextEmbeddingGenerator(new OnnxAgentTextEmbeddingOptions
@@ -135,6 +137,13 @@ public sealed class SemanticCompletionSandboxService : IDisposable
             embeddingGenerator,
             cancellationToken: CancellationToken.None);
         return new CachedSemanticCompletionDriver(classifier, embeddingGenerator);
+    }
+
+    private static string ResolveIntentReference(string intentPath)
+    {
+        return AgentSemanticCompletionDefaultIntents.IsCanDoItAllRegistryReference(intentPath)
+            ? AgentSemanticCompletionDefaultIntents.CanDoItAllRegistryKey
+            : SemanticCompletionSandboxPaths.ResolveExistingFile(intentPath);
     }
 
     private static string ResolveOnnxProviderName(string resolvedModelDirectory)

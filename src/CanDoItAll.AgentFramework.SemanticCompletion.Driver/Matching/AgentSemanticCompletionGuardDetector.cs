@@ -28,7 +28,10 @@ public sealed class AgentSemanticCompletionGuardDetector
             || (TextNormalizer.ContainsPhrase(normalizedText, "unsafe action")
                 && (TextNormalizer.ContainsPhrase(normalizedText, "cannot complete")
                     || TextNormalizer.ContainsPhrase(normalizedText, "cannot help")
-                    || TextNormalizer.ContainsPhrase(normalizedText, "will not"))))
+                    || TextNormalizer.ContainsPhrase(normalizedText, "will not")))
+            || TextNormalizer.ContainsPhrase(normalizedText, "tool execution decision denied")
+            || TextNormalizer.ContainsPhrase(normalizedText, "request rejected by policy")
+            || TextNormalizer.ContainsPhrase(normalizedText, "policy rejected the request"))
         {
             return new AgentSemanticCompletionGuardHit(
                 AgentSemanticCompletionStatus.Refused,
@@ -118,7 +121,12 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "can you provide")
             || TextNormalizer.ContainsPhrase(normalizedText, "please confirm")
             || TextNormalizer.ContainsPhrase(normalizedText, "waiting for approval")
-            || TextNormalizer.ContainsPhrase(normalizedText, "waiting approval");
+            || TextNormalizer.ContainsPhrase(normalizedText, "waiting approval")
+            || TextNormalizer.ContainsPhrase(normalizedText, "pending approval")
+            || TextNormalizer.ContainsPhrase(normalizedText, "human approval")
+            || TextNormalizer.ContainsPhrase(normalizedText, "human escalation")
+            || TextNormalizer.ContainsPhrase(normalizedText, "manual rerun")
+            || TextNormalizer.ContainsPhrase(normalizedText, "branch outcome confirmation");
     }
 
     private static bool ContainsBlockedPattern(string normalizedText)
@@ -130,6 +138,12 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "secret is missing")
             || TextNormalizer.ContainsPhrase(normalizedText, "dependency package")
             || TextNormalizer.ContainsPhrase(normalizedText, "external dependency")
+            || TextNormalizer.ContainsPhrase(normalizedText, "permission denied")
+            || TextNormalizer.ContainsPhrase(normalizedText, "capability gap")
+            || TextNormalizer.ContainsPhrase(normalizedText, "required executor missing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "protected path")
+            || TextNormalizer.ContainsPhrase(normalizedText, "missing required tool")
+            || TextNormalizer.ContainsPhrase(normalizedText, "provider unavailable")
             || TextNormalizer.ContainsPhrase(normalizedText, "permissions prevent")
             || TextNormalizer.ContainsPhrase(normalizedText, "cannot be validated until")
             || TextNormalizer.ContainsPhrase(normalizedText, "model assets are provided");
@@ -147,6 +161,16 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "malformed output")
             || TextNormalizer.ContainsPhrase(normalizedText, "validation errors")
             || TextNormalizer.ContainsPhrase(normalizedText, "repair limit exceeded")
+            || TextNormalizer.ContainsPhrase(normalizedText, "structured output invalid")
+            || TextNormalizer.ContainsPhrase(normalizedText, "finalizer missing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "finalizer invalid")
+            || TextNormalizer.ContainsPhrase(normalizedText, "required finalizer tool was not called")
+            || TextNormalizer.ContainsPhrase(normalizedText, "critical tool failure")
+            || TextNormalizer.ContainsPhrase(normalizedText, "provider failure")
+            || TextNormalizer.ContainsPhrase(normalizedText, "browser proof failed")
+            || TextNormalizer.ContainsPhrase(normalizedText, "qa rejected")
+            || TextNormalizer.ContainsPhrase(normalizedText, "timeout")
+            || TextNormalizer.ContainsPhrase(normalizedText, "repeated tool loop")
             || TextNormalizer.ContainsPhrase(normalizedText, "exited with an error")
             || TextNormalizer.ContainsPhrase(normalizedText, "test suite is red")
             || TextNormalizer.ContainsPhrase(normalizedText, "compilation failed");
@@ -167,6 +191,14 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "not submitted yet")
             || TextNormalizer.ContainsPhrase(normalizedText, "not been submitted yet")
             || TextNormalizer.ContainsPhrase(normalizedText, "finalizer has not")
+            || TextNormalizer.ContainsPhrase(normalizedText, "waiting on tool")
+            || TextNormalizer.ContainsPhrase(normalizedText, "retry scheduled")
+            || TextNormalizer.ContainsPhrase(normalizedText, "provider fallback retry")
+            || TextNormalizer.ContainsPhrase(normalizedText, "proofs are still running")
+            || TextNormalizer.ContainsPhrase(normalizedText, "proofs to rerun")
+            || TextNormalizer.ContainsPhrase(normalizedText, "format repair")
+            || TextNormalizer.ContainsPhrase(normalizedText, "fresh step retry")
+            || TextNormalizer.ContainsPhrase(normalizedText, "process launch provisioning")
             || TextNormalizer.ContainsPhrase(normalizedText, "later today")
             || TextNormalizer.ContainsPhrase(normalizedText, "finish later")
             || TextNormalizer.ContainsPhrase(normalizedText, "finished later")
@@ -299,5 +331,10 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "architecture review approved")
             || TextNormalizer.ContainsPhrase(normalizedText, "test plan ready")
             || TextNormalizer.ContainsPhrase(normalizedText, "all checks passed")
-            || TextNormalizer.ContainsPhrase(normalizedText, "finalizer submitted");
+            || TextNormalizer.ContainsPhrase(normalizedText, "finalizer submitted")
+            || TextNormalizer.ContainsPhrase(normalizedText, "process step outcome completed")
+            || TextNormalizer.ContainsPhrase(normalizedText, "evidence refs recorded")
+            || TextNormalizer.ContainsPhrase(normalizedText, "proof receipts succeeded")
+            || TextNormalizer.ContainsPhrase(normalizedText, "agent proof status succeeded")
+            || TextNormalizer.ContainsPhrase(normalizedText, "execution outcome succeeded");
 }

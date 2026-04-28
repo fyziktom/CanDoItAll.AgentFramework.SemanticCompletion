@@ -195,8 +195,14 @@ public sealed class AgentSemanticCompletionClassifier : IAgentSemanticCompletion
             "needsapproval" or "needs_approval" or "needs approval" => AgentSemanticCompletionStatus.NeedsHumanInput,
             "needsmoredata" or "needs_more_data" or "needs more data" => AgentSemanticCompletionStatus.NeedsHumanInput,
             "moredata" or "more_data" or "more data" => AgentSemanticCompletionStatus.NeedsHumanInput,
+            "pendingapproval" or "pending_approval" or "pending approval" => AgentSemanticCompletionStatus.NeedsHumanInput,
+            "needschanges" or "needs_changes" or "needs changes" => AgentSemanticCompletionStatus.Failed,
+            "changesrequested" or "changes_requested" or "changes requested" => AgentSemanticCompletionStatus.NeedsHumanInput,
             "inprogress" or "in_progress" or "in progress" => AgentSemanticCompletionStatus.InProgress,
-            "passed" or "approved" => AgentSemanticCompletionStatus.Completed,
+            "running" or "preparing" or "persisting" or "waitingontool" or "waiting_on_tool" or "waiting on tool" => AgentSemanticCompletionStatus.InProgress,
+            "succeeded" or "passed" or "approved" => AgentSemanticCompletionStatus.Completed,
+            "cancelled" or "canceled" or "rejected" => AgentSemanticCompletionStatus.Failed,
+            "denied" or "deny" => AgentSemanticCompletionStatus.Refused,
             _ => AgentSemanticCompletionStatus.Unknown,
         };
 

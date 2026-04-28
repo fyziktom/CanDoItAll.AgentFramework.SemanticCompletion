@@ -12,8 +12,14 @@ dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Ca
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --text "work is complete"
 dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- latency --embedding onnx --iterations 25 --warmup 3
-dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json
+dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json
 ```
+
+## Default Intents
+
+The driver embeds a CanDoItAll default intent registry for process and agent cooperation. Registering with `AddAgentSemanticCompletionDriver()` loads these defaults without requiring a separate JSON fixture. The registry covers completion, failure, blocked, human-input, in-progress, and refusal signals for finalizer submission, process-step outcomes, evidence/proof receipts, approval waits, recovery failures, tool denials, provider failures, QA rejection, artifact/proof gaps, and common negated-completion phrases.
+
+The sandbox uses the same embedded registry by default through the sentinel reference `driver-default:candoitall`. Pass `--intents <path>` only when comparing a custom registry fixture.
 
 ## Embedding Providers
 

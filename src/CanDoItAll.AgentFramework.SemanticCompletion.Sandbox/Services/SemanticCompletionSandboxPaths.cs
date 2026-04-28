@@ -1,8 +1,10 @@
+using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Intents;
+
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.Services;
 
 public static class SemanticCompletionSandboxPaths
 {
-    public static string DefaultIntentPath => Path.Combine("src", "CanDoItAll.AgentFramework.SemanticCompletion.Sandbox", "Data", "agent-semantic-completion-intents.json");
+    public static string DefaultIntentPath => AgentSemanticCompletionDefaultIntents.CanDoItAllRegistryKey;
 
     public static string DefaultDatasetPath => Path.Combine("src", "CanDoItAll.AgentFramework.SemanticCompletion.Sandbox", "Data", "agent-semantic-completion-benchmark.jsonl");
 

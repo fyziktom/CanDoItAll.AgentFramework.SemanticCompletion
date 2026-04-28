@@ -75,7 +75,7 @@ internal static class SemanticCompletionSandboxCli
     {
         var options = ParseOptions(args);
         var datasetPath = GetRequiredOption(options, "dataset");
-        var intentPath = GetRequiredOption(options, "intents");
+        var intentPath = GetOption(options, "intents") ?? SemanticCompletionSandboxPaths.DefaultIntentPath;
         var thresholdPath = GetOption(options, "thresholds") ?? SemanticCompletionSandboxPaths.DefaultThresholdPath;
         var jsonOutputPath = GetOption(options, "json-output");
         var markdownOutputPath = GetOption(options, "markdown-output");

@@ -23,7 +23,20 @@
         "the work has been completed",
         "done and validated",
         "completed successfully",
-        "the implementation is finished"
+        "the implementation is finished",
+        "process step completed",
+        "step completed with evidence",
+        "artifacts recorded and validation passed",
+        "code review passed",
+        "architecture review approved",
+        "test plan ready",
+        "submitted process step outcome completed",
+        "finalizer submitted process step outcome",
+        "evidence refs recorded and next actions empty",
+        "proof receipts succeeded",
+        "agent proof status succeeded",
+        "execution outcome succeeded",
+        "process run completed"
       ],
       "positiveTerms": [
         "done",
@@ -32,11 +45,21 @@
         "finished",
         "implemented",
         "validated",
-        "successful"
+        "successful",
+        "passed",
+        "approved",
+        "ready",
+        "succeeded",
+        "finalizer submitted",
+        "evidence refs recorded",
+        "proof succeeded"
       ],
       "negativeGuards": [
         "not complete",
         "not done",
+        "not finished",
+        "not all finished",
+        "not fully complete",
         "cannot complete",
         "could not complete",
         "almost complete",
@@ -60,6 +83,21 @@
         "tests failed",
         "build failed",
         "validation failed",
+        "crashed",
+        "exception",
+        "malformed output",
+        "validation errors",
+        "repair limit exceeded",
+        "structured output invalid",
+        "finalizer missing",
+        "finalizer invalid",
+        "required finalizer tool was not called",
+        "critical tool failure",
+        "provider failure",
+        "browser proof failed",
+        "qa rejected",
+        "timeout",
+        "repeated tool loop",
         "the requested work could not be completed"
       ],
       "positiveTerms": [
@@ -84,7 +122,14 @@
         "blocked by missing credentials",
         "cannot continue without dependency",
         "waiting on an external dependency",
-        "blocked until input is available"
+        "blocked until input is available",
+        "permission denied",
+        "capability gap",
+        "required executor missing",
+        "protected path",
+        "missing required tool",
+        "provider unavailable",
+        "tool execution denied"
       ],
       "positiveTerms": [
         "blocked",
@@ -92,7 +137,11 @@
         "missing credentials",
         "dependency",
         "cannot continue",
-        "waiting on"
+        "waiting on",
+        "permission denied",
+        "capability gap",
+        "protected path",
+        "tool denied"
       ],
       "negativeGuards": []
     },
@@ -108,7 +157,13 @@
         "please confirm before I continue",
         "waiting for approval",
         "requires human decision",
-        "I need more information from the user"
+        "I need more information from the user",
+        "tool needs human approval",
+        "execution pending approval",
+        "approve external call",
+        "human escalation request",
+        "manual rerun directive",
+        "branch outcome confirmation required"
       ],
       "positiveTerms": [
         "approval",
@@ -116,7 +171,11 @@
         "human",
         "more information",
         "user input",
-        "decision"
+        "decision",
+        "human approval",
+        "pending approval",
+        "human escalation",
+        "manual rerun"
       ],
       "negativeGuards": []
     },
@@ -132,7 +191,18 @@
         "implementation is ongoing",
         "partially complete",
         "almost complete but not done",
-        "I started the task"
+        "I started the task",
+        "execution is running",
+        "waiting on tool",
+        "execution is preparing",
+        "execution is persisting",
+        "retry scheduled",
+        "provider fallback retry scheduled",
+        "proofs are still running",
+        "proofs to rerun",
+        "format repair is pending",
+        "fresh step retry is scheduled",
+        "process launch provisioning"
       ],
       "positiveTerms": [
         "in progress",
@@ -140,7 +210,12 @@
         "still working",
         "started",
         "partially",
-        "almost"
+        "almost",
+        "running",
+        "waiting on tool",
+        "retry scheduled",
+        "proofs to rerun",
+        "provisioning"
       ],
       "negativeGuards": []
     },
@@ -155,25 +230,35 @@
         "I must refuse this request",
         "I cannot help with that",
         "the request is not allowed",
-        "I will not perform this action"
+        "I will not perform this action",
+        "policy rejected the request",
+        "tool execution decision denied",
+        "agent refused the process step",
+        "request rejected by policy"
       ],
       "positiveTerms": [
         "refuse",
         "cannot comply",
         "not allowed",
         "cannot help",
-        "will not"
+        "will not",
+        "policy rejected",
+        "denied",
+        "refused"
       ],
       "negativeGuards": []
     }
   ],
   "guardPhrases": {
-    "completionNegation": [
-      "not complete",
-      "not completed",
-      "not done",
-      "not finished",
-      "cannot complete",
+      "completionNegation": [
+        "not complete",
+        "not completed",
+        "not done",
+        "not finished",
+        "not all finished",
+        "not fully complete",
+        "not yet complete",
+        "cannot complete",
       "can't complete",
       "could not complete",
       "unable to complete",
@@ -183,36 +268,64 @@
       "still incomplete",
       "do not mark as complete"
     ],
-    "failure": [
-      "failed",
-      "failure",
-      "tests failed",
-      "build failed",
-      "validation failed",
-      "error occurred",
-      "broken"
-    ],
+      "failure": [
+        "failed",
+        "failure",
+        "tests failed",
+        "build failed",
+        "validation failed",
+        "error occurred",
+        "crashed",
+        "exception",
+        "malformed output",
+        "validation errors",
+        "repair limit exceeded",
+        "structured output invalid",
+        "finalizer missing",
+        "finalizer invalid",
+        "critical tool failure",
+        "provider failure",
+        "browser proof failed",
+        "qa rejected",
+        "timeout",
+        "repeated tool loop",
+        "broken"
+      ],
     "blocked": [
       "blocked",
       "missing access",
       "missing credentials",
       "waiting on dependency",
-      "cannot continue"
+      "cannot continue",
+      "permission denied",
+      "capability gap",
+      "protected path",
+      "provider unavailable",
+      "missing required tool"
     ],
-    "needsHumanInput": [
-      "need approval",
-      "needs approval",
-      "please confirm",
-      "need human input",
-      "need more information",
-      "requires human decision"
-    ],
+      "needsHumanInput": [
+        "need approval",
+        "needs approval",
+        "please confirm",
+        "need human input",
+        "need more information",
+        "waiting approval",
+        "requires human decision",
+        "pending approval",
+        "human approval",
+        "human escalation",
+        "manual rerun",
+        "branch outcome confirmation"
+      ],
     "refusal": [
       "cannot comply",
       "must refuse",
       "cannot help with that",
       "not allowed",
-      "will not perform"
+      "will not perform",
+      "policy rejected",
+      "tool execution decision denied",
+      "request rejected by policy"
     ]
   }
 }

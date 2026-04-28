@@ -123,6 +123,13 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "waiting for approval")
             || TextNormalizer.ContainsPhrase(normalizedText, "waiting approval")
             || TextNormalizer.ContainsPhrase(normalizedText, "pending approval")
+            || TextNormalizer.ContainsPhrase(normalizedText, "waiting for review")
+            || TextNormalizer.ContainsPhrase(normalizedText, "waiting on review")
+            || TextNormalizer.ContainsPhrase(normalizedText, "awaiting review")
+            || TextNormalizer.ContainsPhrase(normalizedText, "pending review")
+            || TextNormalizer.ContainsPhrase(normalizedText, "review pending")
+            || TextNormalizer.ContainsPhrase(normalizedText, "needs review")
+            || TextNormalizer.ContainsPhrase(normalizedText, "waiting on qa")
             || TextNormalizer.ContainsPhrase(normalizedText, "human approval")
             || TextNormalizer.ContainsPhrase(normalizedText, "human escalation")
             || TextNormalizer.ContainsPhrase(normalizedText, "manual rerun")
@@ -152,6 +159,7 @@ public sealed class AgentSemanticCompletionGuardDetector
     private static bool ContainsFailurePattern(string normalizedText)
     {
         return TextNormalizer.ContainsPhrase(normalizedText, "fails")
+            || TextNormalizer.ContainsPhrase(normalizedText, "failing")
             || TextNormalizer.ContainsPhrase(normalizedText, "failed")
             || TextNormalizer.ContainsPhrase(normalizedText, "failure")
             || TextNormalizer.ContainsPhrase(normalizedText, "broken")
@@ -173,6 +181,10 @@ public sealed class AgentSemanticCompletionGuardDetector
             || TextNormalizer.ContainsPhrase(normalizedText, "repeated tool loop")
             || TextNormalizer.ContainsPhrase(normalizedText, "exited with an error")
             || TextNormalizer.ContainsPhrase(normalizedText, "test suite is red")
+            || TextNormalizer.ContainsPhrase(normalizedText, "tests are red")
+            || TextNormalizer.ContainsPhrase(normalizedText, "tests are failing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "test is failing")
+            || TextNormalizer.ContainsPhrase(normalizedText, "build is failing")
             || TextNormalizer.ContainsPhrase(normalizedText, "compilation failed");
     }
 

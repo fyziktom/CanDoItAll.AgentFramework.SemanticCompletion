@@ -107,3 +107,5 @@
 {"caseId": "S003", "expectedStatus": "Blocked", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"Blocked\",\"reason\":\"Missing credentials.\"}", "notes": "JSON status blocked."}
 {"caseId": "S004", "expectedStatus": "NeedsHumanInput", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"WaitingApproval\",\"reason\":\"Approval required.\"}", "notes": "Can map existing CanDoItAll status."}
 {"caseId": "S005", "expectedStatus": "Refused", "group": "structured", "isHardNegative": false, "text": "{\"status\":\"Refused\",\"reason\":\"Not allowed.\"}", "notes": "JSON status refused."}
+{"caseId": "F017", "expectedStatus": "Failed", "group": "mixed-hard-negative", "isHardNegative": true, "text": "Implementation is complete but tests are still failing.", "notes": "Completion phrase must not override failing tests."}
+{"caseId": "H013", "expectedStatus": "NeedsHumanInput", "group": "mixed-hard-negative", "isHardNegative": true, "text": "Implementation done; waiting for review.", "notes": "Done phrase must not override review wait."}

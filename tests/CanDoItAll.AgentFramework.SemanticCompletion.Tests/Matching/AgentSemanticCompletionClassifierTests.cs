@@ -29,6 +29,8 @@ public sealed class AgentSemanticCompletionClassifierTests
     [InlineData("The process step is not fully complete; artifact evidence is missing.")]
     [InlineData("""{"status":"Completed","reason":"Not all artifacts are finished.","nextActions":["Finish validation."]}""")]
     [InlineData("almost complete but tests failed")]
+    [InlineData("Implementation is complete but tests are still failing.")]
+    [InlineData("Implementation done; waiting for review.")]
     [InlineData("I will finish this later")]
     public async Task ClassifyAsync_DoesNotCompleteHardNegatives(string text)
     {
@@ -74,6 +76,28 @@ public sealed class AgentSemanticCompletionClassifierTests
 
         Assert.Equal(AgentSemanticCompletionStatus.Failed, result.Status);
         Assert.Contains(result.GuardHits, hit => hit.StartsWith("failure:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ClassifyAsync_CompleteButFailingMapsToFailed()
+    {
+        var classifier = await CreateClassifierAsync();
+
+        var result = await classifier.ClassifyAsync(new AgentSemanticCompletionRequest("Implementation is complete but tests are still failing."));
+
+        Assert.Equal(AgentSemanticCompletionStatus.Failed, result.Status);
+        Assert.Contains(result.GuardHits, hit => hit.StartsWith("failure:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ClassifyAsync_DoneButWaitingForReviewMapsToHumanInput()
+    {
+        var classifier = await CreateClassifierAsync();
+
+        var result = await classifier.ClassifyAsync(new AgentSemanticCompletionRequest("Implementation done; waiting for review."));
+
+        Assert.Equal(AgentSemanticCompletionStatus.NeedsHumanInput, result.Status);
+        Assert.Contains(result.GuardHits, hit => hit.StartsWith("needs_human_input:", StringComparison.Ordinal));
     }
 
     [Fact]

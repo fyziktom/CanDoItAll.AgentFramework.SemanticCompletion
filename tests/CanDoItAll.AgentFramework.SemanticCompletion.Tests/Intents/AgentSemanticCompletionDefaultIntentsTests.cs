@@ -39,7 +39,7 @@ public sealed class AgentSemanticCompletionDefaultIntentsTests
         var report = await new AgentSemanticCompletionBenchmarkRunner(classifier).RunAsync(cases);
 
         Assert.Empty(report.GetThresholdFailures(thresholds));
-        Assert.Equal(109, report.TotalCases);
+        Assert.Equal(111, report.TotalCases);
         Assert.Equal(0, report.HardNegativeFalseCompleted);
     }
 

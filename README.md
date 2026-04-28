@@ -1,6 +1,39 @@
 # CanDoItAll Agent Framework Semantic Completion
 
-Standalone driver and Blazor SSR sandbox for classifying agent output completion status through guarded semantic matching. The sandbox prefers a local ONNX embedding model when assets are present and falls back to deterministic local hashing when they are not.
+Standalone semantic matching driver and Blazor SSR sandbox. The driver now has generic ranking/classification primitives plus an agent-completion adapter for classifying agent output completion status through guarded semantic matching. The sandbox prefers a local ONNX embedding model when assets are present and falls back to deterministic local hashing when they are not.
+
+## Generic Semantic Driver
+
+The reusable layer lives under `CanDoItAll.AgentFramework.SemanticCompletion.Driver.Semantics`:
+
+- `SemanticTextRanker` ranks arbitrary text candidates by embedding similarity. Use it for searchbars, command palettes, document/template lookup, workflow routing, or tool selection where lexical matching is too brittle.
+- `SemanticClassifier<TLabel>` classifies text into any enum-backed label using a `SemanticIntentRegistry<TLabel>`, per-intent thresholds, score margin checks, and an optional guard detector.
+- `ISemanticGuardDetector<TLabel>` lets a domain add decisive exact/phrase guards before embeddings are considered. This is important for negations, failures, approval waits, compliance language, and any phrase where a false positive is worse than `Unknown`.
+
+The agent-completion API remains available through `IAgentSemanticCompletionDriver`; it is now the CanDoItAll-specific adapter on top of the same underlying embedding/ranking approach.
+
+## Intended Role
+
+Use this as a fallback, double-check, telemetry, or recovery aid. It should not become the main source of truth where a strong model or structured output contract already returned a valid typed result.
+
+For CanDoItAll agents, the strongest fit is smaller or local models that may drift from exact DTO/finalizer formats. A good integration policy is:
+
+- Trust validated DTO/finalizer output first.
+- Run semantic classification only when the DTO is missing, malformed, contradictory, or when telemetry wants a second opinion.
+- Treat `WeakMatch`, `Rejected`, low score margin, or guard conflicts as `Unknown`/manual-review signals.
+- Persist decision, score, matched phrase, matched intent, and guard hits so tuning is evidence-driven.
+
+## Other CanDoItAll Uses
+
+The generic layer can help outside agent completion when used as a hybrid assistive ranker:
+
+- Searchbars: lexical and exact matches should still lead; semantic rank can expand results for natural-language queries such as "approval tasks waiting on me" or "failed browser proof".
+- Command palettes: map user phrases to known actions while still requiring permission/confirmation for dangerous commands.
+- Tool routing: rank candidate tools or workflows before a stronger orchestrator makes the final call.
+- Knowledge/catalog lookup: rank training scenarios, bundle templates, process definitions, docs, and reusable components.
+- Quality gates: compare an agent's prose answer against expected outcome categories as a secondary consistency check.
+
+For interactive search, precompute candidate embeddings, scope candidates by tenant/project/type first, debounce user input, cache query embeddings, and combine lexical score plus semantic score instead of replacing exact matching.
 
 ## Commands
 
@@ -49,7 +82,7 @@ dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Ca
 
 ## Future CanDoItAll Integration
 
-This package is intentionally standalone. A future CanDoItAll integration should inject `IAgentSemanticCompletionDriver` into the Agent Framework execution layer and use it only as fallback or telemetry when a validated typed DTO status is missing. It should never override an existing structured output contract.
+This package is intentionally standalone. A future CanDoItAll integration should inject the generic semantic primitives where ranking/classification is useful and inject `IAgentSemanticCompletionDriver` only into the Agent Framework execution layer. Use the agent-completion adapter only as fallback or telemetry when a validated typed DTO status is missing. It should never override an existing structured output contract.
 
 When used in the main app later, store the semantic status, decision, score, matched phrase, and guard hits for diagnostics. The model-backed provider lives behind `IAgentTextEmbeddingGenerator`; missing local assets produce an explicit fallback or error depending on the selected mode.
 

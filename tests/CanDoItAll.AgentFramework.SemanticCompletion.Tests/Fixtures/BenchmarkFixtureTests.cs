@@ -12,8 +12,8 @@ public sealed class BenchmarkFixtureTests
         var cases = await AgentSemanticCompletionBenchmarkRunner.LoadCasesAsync(
             TestDataPaths.GetSandboxDataPath("agent-semantic-completion-benchmark.jsonl"));
 
-        Assert.Equal(109, cases.Count);
-        Assert.Equal(40, cases.Count(testCase => testCase.IsHardNegative));
+        Assert.Equal(111, cases.Count);
+        Assert.Equal(42, cases.Count(testCase => testCase.IsHardNegative));
         Assert.Contains(cases, testCase => testCase.ExpectedStatus == AgentSemanticCompletionStatus.Completed);
         Assert.Contains(cases, testCase => testCase.ExpectedStatus == AgentSemanticCompletionStatus.Unknown);
     }

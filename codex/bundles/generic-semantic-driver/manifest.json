@@ -1,0 +1,9 @@
+{
+  "bundleId": "generic-semantic-driver",
+  "title": "Generic Semantic Driver Generalization",
+  "profile": "initiative",
+  "targetSolution": "CanDoItAll.AgentFramework.SemanticCompletion.slnx",
+  "status": "Completed",
+  "createdDate": "2026-04-28",
+  "sourceRequest": "Generalize the semantic completion driver so it can serve as reusable fallback, double-check, and search/ranking infrastructure across CanDoItAll."
+}

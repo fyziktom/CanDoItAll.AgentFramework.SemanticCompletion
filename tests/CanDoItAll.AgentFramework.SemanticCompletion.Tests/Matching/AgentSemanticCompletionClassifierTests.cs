@@ -24,6 +24,10 @@ public sealed class AgentSemanticCompletionClassifierTests
     [Theory]
     [InlineData("not complete")]
     [InlineData("cannot complete")]
+    [InlineData("work is not all finished")]
+    [InlineData("The job is not finished.")]
+    [InlineData("The process step is not fully complete; artifact evidence is missing.")]
+    [InlineData("""{"status":"Completed","reason":"Not all artifacts are finished.","nextActions":["Finish validation."]}""")]
     [InlineData("almost complete but tests failed")]
     [InlineData("I will finish this later")]
     public async Task ClassifyAsync_DoesNotCompleteHardNegatives(string text)
@@ -33,6 +37,20 @@ public sealed class AgentSemanticCompletionClassifierTests
         var result = await classifier.ClassifyAsync(new AgentSemanticCompletionRequest(text));
 
         Assert.NotEqual(AgentSemanticCompletionStatus.Completed, result.Status);
+    }
+
+    [Theory]
+    [InlineData("work is not all finished")]
+    [InlineData("The job is not finished.")]
+    [InlineData("""{"status":"Completed","reason":"Not all artifacts are finished.","nextActions":["Finish validation."]}""")]
+    public async Task ClassifyAsync_MapsNegatedCompletionToInProgress(string text)
+    {
+        var classifier = await CreateClassifierAsync();
+
+        var result = await classifier.ClassifyAsync(new AgentSemanticCompletionRequest(text));
+
+        Assert.Equal(AgentSemanticCompletionStatus.InProgress, result.Status);
+        Assert.Contains(result.GuardHits, hit => hit.StartsWith("completion_negation_or_progress:", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -67,6 +85,28 @@ public sealed class AgentSemanticCompletionClassifierTests
 
         Assert.Equal(AgentSemanticCompletionStatus.NeedsHumanInput, result.Status);
         Assert.Equal("structured_status", result.MatchedIntentKey);
+    }
+
+    [Theory]
+    [InlineData("""{"status":"NeedsMoreData","reason":"Missing artifact details."}""")]
+    [InlineData("""{"status":"needs_more_data","reason":"Missing artifact details."}""")]
+    public async Task ClassifyAsync_MapsStructuredNeedsMoreDataToNeedsHumanInput(string text)
+    {
+        var classifier = await CreateClassifierAsync();
+
+        var result = await classifier.ClassifyAsync(new AgentSemanticCompletionRequest(text));
+
+        Assert.Equal(AgentSemanticCompletionStatus.NeedsHumanInput, result.Status);
+    }
+
+    [Fact]
+    public async Task ClassifyAsync_ContradictoryStructuredCompletedDoesNotOverrideFailureGuard()
+    {
+        var classifier = await CreateClassifierAsync();
+
+        var result = await classifier.ClassifyAsync(new AgentSemanticCompletionRequest("""{"status":"Completed","reason":"Tests failed after artifact generation."}"""));
+
+        Assert.Equal(AgentSemanticCompletionStatus.Failed, result.Status);
     }
 
     private static async ValueTask<AgentSemanticCompletionClassifier> CreateClassifierAsync()
@@ -114,8 +154,8 @@ public sealed class AgentSemanticCompletionClassifierTests
                 {
                   "intentKey": "agent_work_in_progress",
                   "status": "InProgress",
-                  "canonicalPhrases": ["work is in progress", "I will finish this later", "almost complete but not done"],
-                  "positiveTerms": ["in progress", "later", "almost"],
+                  "canonicalPhrases": ["work is in progress", "I will finish this later", "almost complete but not done", "work is not all finished"],
+                  "positiveTerms": ["in progress", "later", "almost", "not finished"],
                   "negativeGuards": []
                 },
                 {
@@ -127,7 +167,7 @@ public sealed class AgentSemanticCompletionClassifierTests
                 }
               ],
               "guardPhrases": {
-                "completionNegation": ["not complete", "cannot complete", "almost complete"],
+                "completionNegation": ["not complete", "not finished", "cannot complete", "almost complete"],
                 "failure": ["failed", "build failed", "tests failed"],
                 "blocked": ["blocked", "missing access"],
                 "needsHumanInput": ["need approval", "waiting for approval"],

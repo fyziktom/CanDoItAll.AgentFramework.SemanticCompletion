@@ -1,8 +1,11 @@
 # Agent Semantic Completion Benchmark
 
+Embedding provider: `onnx:Xenova/all-MiniLM-L6-v2`
+Model directory: `C:\repositories\CanDoItAll.AgentFramework.SemanticCompletion\.models/Xenova/all-MiniLM-L6-v2`
+
 | Metric | Value |
 |---|---:|
-| Total cases | 72 |
+| Total cases | 109 |
 | Accuracy | 100.00% |
 | Macro precision | 100.00% |
 | Macro recall | 100.00% |

@@ -23,7 +23,7 @@ public sealed class PreparedBenchmarkIntegrationTests
         var report = await new AgentSemanticCompletionBenchmarkRunner(classifier).RunAsync(cases);
 
         Assert.Empty(report.GetThresholdFailures(thresholds));
-        Assert.Equal(72, report.TotalCases);
+        Assert.Equal(109, report.TotalCases);
         Assert.Equal(1, report.Accuracy, precision: 6);
         Assert.Equal(0, report.HardNegativeFalseCompleted);
     }

@@ -23,7 +23,12 @@ The ONNX provider targets `Xenova/all-MiniLM-L6-v2` by default and expects:
 - `.models/Xenova/all-MiniLM-L6-v2/vocab.txt`
 - tokenizer/config sidecar files
 
-`download-model` reads `HF_TOKEN`, `HUGGINGFACE_TOKEN`, or `HUGGING_FACE_HUB_TOKEN` when present. Public models can also download without a token. Model files are intentionally ignored by git under `.models/`.
+Model sources:
+
+- [`Xenova/all-MiniLM-L6-v2`](https://huggingface.co/Xenova/all-MiniLM-L6-v2) is the default low-latency ONNX embedding model.
+- [`Xenova/all-MiniLM-L12-v2`](https://huggingface.co/Xenova/all-MiniLM-L12-v2) can be downloaded for comparison and selected with `--repository Xenova/all-MiniLM-L12-v2 --model-dir .models/Xenova/all-MiniLM-L12-v2`.
+
+`download-model` reads `HF_TOKEN`, `HUGGINGFACE_TOKEN`, or `HUGGING_FACE_HUB_TOKEN` when present. Public models can also download without a token. Model files are intentionally ignored by git under `.models/` because the ONNX binaries exceed normal GitHub push limits.
 
 The ONNX provider keeps an `InferenceSession` loaded for the lifetime of the sandbox driver cache. The Blazor SSR sandbox caches drivers by intent file, provider, and model directory, so the first classify against a model pays the model/session and intent-embedding build cost; later classify and benchmark actions reuse the loaded session.
 
@@ -43,3 +48,9 @@ This package is intentionally standalone. A future CanDoItAll integration should
 When used in the main app later, store the semantic status, decision, score, matched phrase, and guard hits for diagnostics. The model-backed provider lives behind `IAgentTextEmbeddingGenerator`; missing local assets produce an explicit fallback or error depending on the selected mode.
 
 The sandbox UI is a Blazor Web App using CanDoItAll BaseLib layout and control components.
+
+## Process-Step Fallback Shape
+
+The CanDoItAll process and agent code uses structured output contracts such as `ProcessStepOutcomeResult`, `CodeReviewResult`, `ArchitectureReviewResult`, and `TestPlanResult`. The semantic driver is intended as a fallback/diagnostic layer when a process-step agent response drifts from the exact DTO contract. It now guards common process-step wording around `status`, `reason`, `evidenceRefs`, `nextActions`, artifact records, finalizer submission, approval waits, validation errors, and missing evidence.
+
+Completion is deliberately conservative: negated completion phrases such as "not all finished", "not fully complete", "not submitted yet", or a completed-looking JSON blob with a contradictory reason are classified as `InProgress`, `Failed`, `Blocked`, or `NeedsHumanInput` before any positive completion match is allowed.

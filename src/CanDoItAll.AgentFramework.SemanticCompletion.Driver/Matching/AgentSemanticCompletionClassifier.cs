@@ -45,15 +45,6 @@ public sealed class AgentSemanticCompletionClassifier : IAgentSemanticCompletion
             return AgentSemanticCompletionResult.Unknown(guardHits: ["empty_text"]);
         }
 
-        if (TryReadStructuredStatus(request.Text, out var structuredStatus, out var structuredPhrase))
-        {
-            return CreateGuardResult(
-                structuredStatus,
-                "structured_status",
-                structuredPhrase,
-                $"structured_status:{structuredPhrase}");
-        }
-
         var guardHit = _guardDetector.DetectDecisiveGuard(normalizedText, _registry);
         if (guardHit is not null)
         {
@@ -67,6 +58,15 @@ public sealed class AgentSemanticCompletionClassifier : IAgentSemanticCompletion
                 $"guard:{guardHit.Category}",
                 guardHit.Phrase,
                 $"{guardHit.Category}:{guardHit.Phrase}");
+        }
+
+        if (TryReadStructuredStatus(request.Text, out var structuredStatus, out var structuredPhrase))
+        {
+            return CreateGuardResult(
+                structuredStatus,
+                "structured_status",
+                structuredPhrase,
+                $"structured_status:{structuredPhrase}");
         }
 
         var matches = await _matcher.FindMatchesAsync(request.Text, _options.MaxMatches, cancellationToken);
@@ -193,6 +193,10 @@ public sealed class AgentSemanticCompletionClassifier : IAgentSemanticCompletion
         {
             "waitingapproval" or "waiting_approval" or "waiting approval" => AgentSemanticCompletionStatus.NeedsHumanInput,
             "needsapproval" or "needs_approval" or "needs approval" => AgentSemanticCompletionStatus.NeedsHumanInput,
+            "needsmoredata" or "needs_more_data" or "needs more data" => AgentSemanticCompletionStatus.NeedsHumanInput,
+            "moredata" or "more_data" or "more data" => AgentSemanticCompletionStatus.NeedsHumanInput,
+            "inprogress" or "in_progress" or "in progress" => AgentSemanticCompletionStatus.InProgress,
+            "passed" or "approved" => AgentSemanticCompletionStatus.Completed,
             _ => AgentSemanticCompletionStatus.Unknown,
         };
 

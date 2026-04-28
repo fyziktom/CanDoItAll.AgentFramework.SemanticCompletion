@@ -38,6 +38,13 @@ Full benchmark command after optimization:
 | `Xenova/all-MiniLM-L12-v2` | 20,241 ms | 100.00% | 100.00% | 0 |
 | `Xenova/all-MiniLM-L6-v2` | 17,179 ms | 100.00% | 100.00% | 0 |
 
+Expanded 109-case process-step benchmark after negation and process-output guard additions:
+
+| Model | 109-case process elapsed | Accuracy | Macro F1 | Hard-negative false completed |
+|---|---:|---:|---:|---:|
+| `Xenova/all-MiniLM-L6-v2` | 18,444 ms | 100.00% | 100.00% | 0 |
+| `Xenova/all-MiniLM-L12-v2` | 19,945 ms | 100.00% | 100.00% | 0 |
+
 ## Conclusion
 
 The primary slowdown was lifecycle and tensor shape, not just model size. Keeping the driver/session loaded and using dynamic sequence lengths moved warm request latency from request-scale model rebuilds to single-inference timings. `all-MiniLM-L6-v2` is still faster and should be preferred for the sandbox/default latency profile if the current fixture quality remains representative.

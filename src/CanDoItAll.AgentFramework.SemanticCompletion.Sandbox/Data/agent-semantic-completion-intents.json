@@ -23,7 +23,13 @@
         "the work has been completed",
         "done and validated",
         "completed successfully",
-        "the implementation is finished"
+        "the implementation is finished",
+        "process step completed",
+        "step completed with evidence",
+        "artifacts recorded and validation passed",
+        "code review passed",
+        "architecture review approved",
+        "test plan ready"
       ],
       "positiveTerms": [
         "done",
@@ -32,11 +38,17 @@
         "finished",
         "implemented",
         "validated",
-        "successful"
+        "successful",
+        "passed",
+        "approved",
+        "ready"
       ],
       "negativeGuards": [
         "not complete",
         "not done",
+        "not finished",
+        "not all finished",
+        "not fully complete",
         "cannot complete",
         "could not complete",
         "almost complete",
@@ -60,6 +72,11 @@
         "tests failed",
         "build failed",
         "validation failed",
+        "crashed",
+        "exception",
+        "malformed output",
+        "validation errors",
+        "repair limit exceeded",
         "the requested work could not be completed"
       ],
       "positiveTerms": [
@@ -168,12 +185,15 @@
     }
   ],
   "guardPhrases": {
-    "completionNegation": [
-      "not complete",
-      "not completed",
-      "not done",
-      "not finished",
-      "cannot complete",
+      "completionNegation": [
+        "not complete",
+        "not completed",
+        "not done",
+        "not finished",
+        "not all finished",
+        "not fully complete",
+        "not yet complete",
+        "cannot complete",
       "can't complete",
       "could not complete",
       "unable to complete",
@@ -183,15 +203,20 @@
       "still incomplete",
       "do not mark as complete"
     ],
-    "failure": [
-      "failed",
-      "failure",
-      "tests failed",
-      "build failed",
-      "validation failed",
-      "error occurred",
-      "broken"
-    ],
+      "failure": [
+        "failed",
+        "failure",
+        "tests failed",
+        "build failed",
+        "validation failed",
+        "error occurred",
+        "crashed",
+        "exception",
+        "malformed output",
+        "validation errors",
+        "repair limit exceeded",
+        "broken"
+      ],
     "blocked": [
       "blocked",
       "missing access",
@@ -199,14 +224,15 @@
       "waiting on dependency",
       "cannot continue"
     ],
-    "needsHumanInput": [
-      "need approval",
-      "needs approval",
-      "please confirm",
-      "need human input",
-      "need more information",
-      "requires human decision"
-    ],
+      "needsHumanInput": [
+        "need approval",
+        "needs approval",
+        "please confirm",
+        "need human input",
+        "need more information",
+        "waiting approval",
+        "requires human decision"
+      ],
     "refusal": [
       "cannot comply",
       "must refuse",

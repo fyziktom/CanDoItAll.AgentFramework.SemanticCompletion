@@ -16,10 +16,12 @@
 | `dotnet --info` | Passed | SDK 10.0.202, MSBuild 18.3.3, `global.json` at repository root. |
 | `dotnet restore CanDoItAll.AgentFramework.SemanticCompletion.slnx` | Passed | Driver, sandbox, and test projects restored after final test-package update. |
 | `dotnet build CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-restore` | Passed | 0 warnings, 0 errors. |
-| `dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release` | Passed | 27 passed, 0 failed, 0 skipped. |
+| `dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release` | Passed | 37 passed, 0 failed, 0 skipped. |
 | `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- download-model` | Passed | Verified 5 Hugging Face model/tokenizer files for default `Xenova/all-MiniLM-L6-v2`. Public download worked; no `HF_TOKEN` variable was visible to the shell. |
 | `dotnet run --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --text "work is complete"` | Passed | Returned `Status: Completed`, `Decision: Accepted`, provider `onnx:Xenova/all-MiniLM-L6-v2`. |
-| `dotnet run --configuration Release --no-build --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json` | Passed | Default L6 provider returned 72/72 correct, all gates passed, hard-negative false completed = 0. |
+| `dotnet run --configuration Release --no-build --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --model-dir .models/Xenova/all-MiniLM-L6-v2 --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json` | Passed | L6 provider returned 109/109 correct, all gates passed, hard-negative false completed = 0. |
+| `dotnet run --configuration Release --no-build --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- benchmark --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --dataset src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-benchmark.jsonl --intents src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/agent-semantic-completion-intents.json --thresholds src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/Data/benchmark-thresholds.json` | Passed | L12 provider returned 109/109 correct, all gates passed, hard-negative false completed = 0. |
+| `dotnet run --configuration Release --no-build --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- classify --embedding onnx --model-dir .models/Xenova/all-MiniLM-L6-v2 --text "work is not all finished"` | Passed | Returned `Status: InProgress`, `Decision: Accepted`, guard `completion_negation_or_progress:not all finished`. |
 | `dotnet run --configuration Release --no-build --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- latency --embedding onnx --model-dir .models/Xenova/all-MiniLM-L12-v2 --iterations 25 --warmup 3` | Passed | Initial driver build/classify 8,042 ms; warm classify avg 70.5 ms, p50 68.2 ms, p95 100.2 ms. |
 | `dotnet run --configuration Release --no-build --project src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj -- latency --embedding onnx --model-dir .models/Xenova/all-MiniLM-L6-v2 --iterations 25 --warmup 3` | Passed | Initial driver build/classify 4,490 ms; warm classify avg 43.6 ms, p50 38.2 ms, p95 117.3 ms. |
 | Blazor SSR sandbox Playwright validation | Passed | Route `/`, desktop and 390px mobile screenshots captured; classify and benchmark buttons exercised; browser console had 0 errors and 0 warnings after launch profile fix. |
@@ -28,7 +30,7 @@
 
 | Metric | Value |
 |---|---:|
-| Total cases | 72 |
+| Total cases | 109 |
 | Accuracy | 100.00% |
 | Macro precision | 100.00% |
 | Macro recall | 100.00% |
@@ -40,7 +42,10 @@
 Proof artifacts:
 
 - `codex/bundles/agent-semantic-completion-driver/proof/benchmark-onnx.md`
+- `codex/bundles/agent-semantic-completion-driver/proof/benchmark-expanded-l6.md`
+- `codex/bundles/agent-semantic-completion-driver/proof/benchmark-expanded-l12.md`
 - `codex/bundles/agent-semantic-completion-driver/proof/latency-model-comparison.md`
+- `codex/bundles/agent-semantic-completion-driver/proof/candoitall-process-input-analysis.md`
 - `codex/bundles/agent-semantic-completion-driver/proof/semantic-sandbox-home.png`
 - `codex/bundles/agent-semantic-completion-driver/proof/semantic-sandbox-benchmark.png`
 - `codex/bundles/agent-semantic-completion-driver/proof/semantic-sandbox-mobile.png`
@@ -52,6 +57,7 @@ Proof artifacts:
 - Never allow this semantic fallback to override a validated structured DTO status.
 - Persist score, matched phrase, matched intent key, and guard hits for diagnostics.
 - The default sandbox mode uses local `Xenova/all-MiniLM-L6-v2` ONNX assets when present and deterministic local hashing as fallback.
+- Local ONNX assets live under ignored `.models/`; use `download-model` to restore `Xenova/all-MiniLM-L6-v2` or `Xenova/all-MiniLM-L12-v2` after cloning.
 - The Blazor SSR sandbox keeps the ONNX session and precomputed intent embeddings cached by intent file, provider, and model directory.
 - The ONNX provider uses dynamic sequence lengths by default; short status phrases are not padded to the maximum token count.
 - Classification and benchmarking do not call remote services. The `download-model` command uses Hugging Face only to fetch local model assets and reads `HF_TOKEN`-style environment variables when available.

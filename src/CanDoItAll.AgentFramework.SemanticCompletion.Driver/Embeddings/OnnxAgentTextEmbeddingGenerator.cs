@@ -59,7 +59,7 @@ public sealed class OnnxAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerat
             VectorNormalizer.NormalizeInPlace(embedding);
         }
 
-        return ValueTask.FromResult(new AgentTextEmbedding(text, embedding));
+        return ValueTask.FromResult(new AgentTextEmbedding(text, embedding, _options.CreateProfile(embedding.Length)));
     }
 
     public void Dispose()

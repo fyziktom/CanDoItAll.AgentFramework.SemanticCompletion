@@ -7,6 +7,7 @@ namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 public sealed class LocalHashingAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerator
 {
     private readonly LocalHashingAgentTextEmbeddingOptions _options;
+    private readonly AgentTextEmbeddingProfile _profile;
 
     public LocalHashingAgentTextEmbeddingGenerator(IOptions<LocalHashingAgentTextEmbeddingOptions> options)
         : this(options.Value)
@@ -16,11 +17,7 @@ public sealed class LocalHashingAgentTextEmbeddingGenerator : IAgentTextEmbeddin
     public LocalHashingAgentTextEmbeddingGenerator(LocalHashingAgentTextEmbeddingOptions? options = null)
     {
         _options = options ?? new LocalHashingAgentTextEmbeddingOptions();
-
-        if (_options.Dimension <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(options), "Embedding dimension must be greater than zero.");
-        }
+        _profile = _options.CreateProfile();
     }
 
     public ValueTask<AgentTextEmbedding> GenerateAsync(
@@ -52,7 +49,7 @@ public sealed class LocalHashingAgentTextEmbeddingGenerator : IAgentTextEmbeddin
         }
 
         VectorNormalizer.NormalizeInPlace(vector);
-        return ValueTask.FromResult(new AgentTextEmbedding(text, vector));
+        return ValueTask.FromResult(new AgentTextEmbedding(text, vector, _profile));
     }
 
     private static void AddFeature(float[] vector, string feature, float weight)

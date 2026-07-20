@@ -1,0 +1,9 @@
+**/bin
+**/obj
+.git
+.vs
+.vscode
+codex
+src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox
+tests
+*.user

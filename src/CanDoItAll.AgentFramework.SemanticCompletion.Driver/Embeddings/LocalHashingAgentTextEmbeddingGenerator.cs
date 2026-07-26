@@ -1,4 +1,4 @@
-using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Matching;
+using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Text;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Vectors;
 using Microsoft.Extensions.Options;
 

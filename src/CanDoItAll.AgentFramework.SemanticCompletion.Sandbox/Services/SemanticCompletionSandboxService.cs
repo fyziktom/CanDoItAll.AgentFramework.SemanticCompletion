@@ -4,6 +4,7 @@ using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Intents;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Matching;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Metrics;
+using CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.Services;
 

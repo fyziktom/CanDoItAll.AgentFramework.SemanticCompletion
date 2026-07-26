@@ -60,7 +60,6 @@ public sealed class AgentSemanticCompletionDefaultIntentsTests
             Assert.Equal(defaultIntent.Status, sandboxIntent.Status);
             Assert.Equal(Sort(defaultIntent.CanonicalPhrases), Sort(sandboxIntent.CanonicalPhrases));
             Assert.Equal(Sort(defaultIntent.PositiveTerms), Sort(sandboxIntent.PositiveTerms));
-            Assert.Equal(Sort(defaultIntent.NegativeGuards), Sort(sandboxIntent.NegativeGuards));
         }
 
         Assert.Equal(Sort(defaultRegistry.GuardPhrases.Failure), Sort(sandboxRegistry.GuardPhrases.Failure));

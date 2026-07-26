@@ -1,29 +1,31 @@
+using System.Collections.Frozen;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
-using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Matching;
+using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Text;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Semantics;
 
 public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
     where TLabel : struct, Enum
 {
-    private readonly SemanticIntentRegistry<TLabel> _registry;
-    private readonly SemanticTextRanker _ranker;
-    private readonly IReadOnlyDictionary<string, SemanticIntentPhrase<TLabel>> _phrasesByCandidateKey;
+    private readonly CompiledSemanticIntentCatalog<TLabel> _catalog;
+    private readonly ISemanticTextRanker _ranker;
+    private readonly FrozenDictionary<string, CompiledSemanticIntentPhrase<TLabel>> _phrasesByCandidateKey;
     private readonly ISemanticGuardDetector<TLabel>? _guardDetector;
-    private readonly SemanticClassifierOptions _options;
+    private readonly int _maxMatches;
 
     private SemanticClassifier(
-        SemanticIntentRegistry<TLabel> registry,
-        SemanticTextRanker ranker,
-        IReadOnlyDictionary<string, SemanticIntentPhrase<TLabel>> phrasesByCandidateKey,
+        CompiledSemanticIntentCatalog<TLabel> catalog,
+        ISemanticTextRanker ranker,
         ISemanticGuardDetector<TLabel>? guardDetector,
-        SemanticClassifierOptions options)
+        int maxMatches)
     {
-        _registry = registry;
+        _catalog = catalog;
         _ranker = ranker;
-        _phrasesByCandidateKey = phrasesByCandidateKey;
+        _phrasesByCandidateKey = catalog.Phrases.ToFrozenDictionary(
+            static phrase => phrase.CandidateKey,
+            StringComparer.Ordinal);
         _guardDetector = guardDetector;
-        _options = options;
+        _maxMatches = maxMatches;
     }
 
     public static async ValueTask<SemanticClassifier<TLabel>> CreateAsync(
@@ -36,19 +38,31 @@ public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(embeddingGenerator);
 
-        var phrases = EnumerateIntentPhrases(registry).ToArray();
-        var candidates = phrases.Select(phrase => new SemanticTextCandidate(
+        var maxMatches = options?.MaxMatches ?? new SemanticClassifierOptions().MaxMatches;
+        if (maxMatches <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                maxMatches,
+                "MaxMatches must be greater than zero.");
+        }
+
+        // Compile before the first await so callers cannot mutate registry DTOs while
+        // candidate embeddings are being initialized.
+        var catalog = CompiledSemanticIntentCatalog<TLabel>.Compile(registry);
+        var candidates = catalog.Phrases.Select(static phrase => new SemanticTextCandidate(
             phrase.CandidateKey,
             phrase.Phrase));
-        var ranker = await SemanticTextRanker.CreateAsync(candidates, embeddingGenerator, cancellationToken);
-        var phrasesByCandidateKey = phrases.ToDictionary(phrase => phrase.CandidateKey, StringComparer.Ordinal);
+        var ranker = await SemanticTextRanker.CreateAsync(
+            candidates,
+            embeddingGenerator,
+            cancellationToken).ConfigureAwait(false);
 
         return new SemanticClassifier<TLabel>(
-            registry,
+            catalog,
             ranker,
-            phrasesByCandidateKey,
             guardDetector,
-            options ?? new SemanticClassifierOptions());
+            maxMatches);
     }
 
     public async ValueTask<SemanticClassificationResult<TLabel>> ClassifyAsync(
@@ -63,12 +77,13 @@ public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
             return SemanticClassificationResult<TLabel>.Unknown(guardHits: ["empty_text"]);
         }
 
-        var guardHit = _guardDetector?.DetectDecisiveGuard(normalizedText, _registry);
+        var guardHit = _guardDetector?.DetectDecisiveGuard(normalizedText);
         if (guardHit is not null)
         {
             if (!guardHit.Label.HasValue)
             {
-                return SemanticClassificationResult<TLabel>.Unknown(guardHits: [$"{guardHit.Category}:{guardHit.Phrase}"]);
+                return SemanticClassificationResult<TLabel>.Unknown(
+                    guardHits: [$"{guardHit.Category}:{guardHit.Phrase}"]);
             }
 
             return new SemanticClassificationResult<TLabel>(
@@ -82,7 +97,9 @@ public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
                 [$"{guardHit.Category}:{guardHit.Phrase}"]);
         }
 
-        var rankedMatches = await _ranker.RankAsync(request.Text, _options.MaxMatches, cancellationToken);
+        var rankedMatches = await _ranker
+            .RankAsync(request.Text, _maxMatches, cancellationToken)
+            .ConfigureAwait(false);
         if (rankedMatches.Count == 0)
         {
             return SemanticClassificationResult<TLabel>.Unknown();
@@ -103,12 +120,9 @@ public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
         var top = matches[0];
         var runnerUpScore = matches.Length > 1 ? matches[1].Score : 0;
         var margin = top.Score - runnerUpScore;
-        var intent = _registry.GetRequiredIntent(top.IntentKey);
-        var acceptThreshold = intent.AcceptThreshold ?? _registry.DefaultAcceptThreshold;
-        var weakThreshold = intent.WeakThreshold ?? _registry.DefaultWeakThreshold;
-        var minimumMargin = intent.MinimumMargin ?? _registry.DefaultMinimumMargin;
+        var intent = _catalog.GetRequiredIntent(top.IntentKey);
 
-        if (top.Score >= acceptThreshold && margin >= minimumMargin)
+        if (top.Score >= intent.AcceptThreshold && margin >= intent.MinimumMargin)
         {
             return new SemanticClassificationResult<TLabel>(
                 top.Label,
@@ -121,7 +135,7 @@ public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
                 Array.Empty<string>());
         }
 
-        if (top.Score >= weakThreshold)
+        if (top.Score >= intent.WeakThreshold)
         {
             return new SemanticClassificationResult<TLabel>(
                 null,
@@ -144,31 +158,4 @@ public sealed class SemanticClassifier<TLabel> : ISemanticClassifier<TLabel>
             matches,
             Array.Empty<string>());
     }
-
-    private static IEnumerable<SemanticIntentPhrase<TLabel>> EnumerateIntentPhrases(
-        SemanticIntentRegistry<TLabel> registry)
-    {
-        var candidateIndex = 0;
-        foreach (var intent in registry.Intents)
-        {
-            foreach (var phrase in intent.CanonicalPhrases
-                         .Concat(intent.PositiveTerms)
-                         .Where(phrase => !string.IsNullOrWhiteSpace(phrase))
-                         .Distinct(StringComparer.OrdinalIgnoreCase))
-            {
-                yield return new SemanticIntentPhrase<TLabel>(
-                    $"intent:{candidateIndex++}",
-                    intent.IntentKey,
-                    intent.Label,
-                    phrase);
-            }
-        }
-    }
-
-    private sealed record SemanticIntentPhrase<T>(
-        string CandidateKey,
-        string IntentKey,
-        T Label,
-        string Phrase)
-        where T : struct, Enum;
 }

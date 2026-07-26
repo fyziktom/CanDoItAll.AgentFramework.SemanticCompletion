@@ -38,7 +38,10 @@ public static class VectorSimilarity
             return 0;
         }
 
-        return (float)(dot / (Math.Sqrt(leftMagnitude) * Math.Sqrt(rightMagnitude)));
+        return Math.Clamp(
+            (float)(dot / (Math.Sqrt(leftMagnitude) * Math.Sqrt(rightMagnitude))),
+            -1,
+            1);
     }
 
     public static float CosineSimilarityForNormalized(ReadOnlySpan<float> left, ReadOnlySpan<float> right)

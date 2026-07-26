@@ -5,8 +5,6 @@ public sealed class SemanticIntentRegistry<TLabel>
 {
     public int SchemaVersion { get; init; } = 1;
 
-    public string VectorProfile { get; init; } = "local-hashing-v1";
-
     public float DefaultAcceptThreshold { get; init; } = 0.82f;
 
     public float DefaultWeakThreshold { get; init; } = 0.74f;

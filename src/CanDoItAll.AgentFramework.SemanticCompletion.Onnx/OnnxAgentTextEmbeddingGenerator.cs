@@ -1,9 +1,10 @@
+using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Vectors;
+using Microsoft.Extensions.Options;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
-using Microsoft.Extensions.Options;
 
-namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
+namespace CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 
 public sealed class OnnxAgentTextEmbeddingGenerator : IAgentTextEmbeddingGenerator, IDisposable
 {

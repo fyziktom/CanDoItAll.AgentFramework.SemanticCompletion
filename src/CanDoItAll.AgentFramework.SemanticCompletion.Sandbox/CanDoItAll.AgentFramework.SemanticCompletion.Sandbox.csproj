@@ -5,13 +5,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
     <AssemblyName>CanDoItAll.AgentFramework.SemanticCompletion.Sandbox</AssemblyName>
     <RootNamespace>CanDoItAll.AgentFramework.SemanticCompletion.Sandbox</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CanDoItAll.Components.BaseLib" Version="0.1.15" />
     <ProjectReference Include="..\CanDoItAll.AgentFramework.SemanticCompletion.Driver\CanDoItAll.AgentFramework.SemanticCompletion.Driver.csproj" />
-    <ProjectReference Include="..\..\..\CanDoItAll\src\CanDoItAll.Components.BaseLib\CanDoItAll.Components.BaseLib.csproj" />
+    <ProjectReference Include="..\CanDoItAll.AgentFramework.SemanticCompletion.Onnx\CanDoItAll.AgentFramework.SemanticCompletion.Onnx.csproj" />
   </ItemGroup>
 
   <ItemGroup>

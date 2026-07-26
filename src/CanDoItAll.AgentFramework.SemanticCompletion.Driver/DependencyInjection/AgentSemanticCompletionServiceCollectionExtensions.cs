@@ -2,6 +2,8 @@ using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Intents;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Matching;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.DependencyInjection;
 
@@ -13,13 +15,15 @@ public static class AgentSemanticCompletionServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.AddOptions<LocalHashingAgentTextEmbeddingOptions>();
         if (configureEmbedding is not null)
         {
             services.Configure(configureEmbedding);
         }
 
-        services.AddSingleton<IAgentTextEmbeddingGenerator, LocalHashingAgentTextEmbeddingGenerator>();
-        services.AddSingleton<AgentSemanticCompletionGuardDetector>();
+        services.TryAddSingleton<IAgentTextEmbeddingGenerator>(provider =>
+            new LocalHashingAgentTextEmbeddingGenerator(
+                provider.GetRequiredService<IOptions<LocalHashingAgentTextEmbeddingOptions>>()));
         return services;
     }
 
@@ -44,31 +48,20 @@ public static class AgentSemanticCompletionServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(registry);
 
         services.AddAgentSemanticCompletionCore(configureEmbedding);
-        services.AddSingleton(registry);
-
+        services.AddOptions<AgentSemanticCompletionClassifierOptions>();
         if (configureClassifier is not null)
         {
             services.Configure(configureClassifier);
         }
 
-        services.AddSingleton(provider =>
-        {
-            var embeddingGenerator = provider.GetRequiredService<IAgentTextEmbeddingGenerator>();
-            return AgentSemanticCompletionMatcher
-                .CreateAsync(registry, embeddingGenerator)
-                .AsTask()
-                .GetAwaiter()
-                .GetResult();
-        });
-
-        services.AddSingleton<IAgentSemanticCompletionDriver>(provider =>
-        {
-            var matcher = provider.GetRequiredService<AgentSemanticCompletionMatcher>();
-            var guardDetector = provider.GetRequiredService<AgentSemanticCompletionGuardDetector>();
-            var options = new AgentSemanticCompletionClassifierOptions();
-            configureClassifier?.Invoke(options);
-            return new AgentSemanticCompletionClassifier(registry, matcher, guardDetector, options);
-        });
+        services.TryAddSingleton<IAgentSemanticCompletionGuardDetector>(
+            new AgentSemanticCompletionGuardDetector(registry));
+        services.TryAddSingleton<IAgentSemanticCompletionDriver>(provider =>
+            new AsyncLazyAgentSemanticCompletionDriver(
+                registry,
+                provider.GetRequiredService<IAgentTextEmbeddingGenerator>(),
+                provider.GetRequiredService<IAgentSemanticCompletionGuardDetector>(),
+                provider.GetRequiredService<IOptions<AgentSemanticCompletionClassifierOptions>>().Value));
 
         return services;
     }

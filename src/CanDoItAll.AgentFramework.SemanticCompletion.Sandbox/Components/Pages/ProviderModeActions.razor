@@ -1,0 +1,40 @@
+<Stack Orientation="Orientation.Horizontal"
+       Wrap="FlexWrap.Wrap"
+       GapScale="LayoutGap.Small">
+    <Button Text="Auto provider"
+            ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.Auto)"
+            Click="@(() => SelectModeAsync(EmbeddingProviderMode.Auto))" />
+    <Button Text="ONNX"
+            ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.Onnx)"
+            Click="@(() => SelectModeAsync(EmbeddingProviderMode.Onnx))" />
+    <Button Text="Local hash"
+            ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.LocalHashing)"
+            Click="@(() => SelectModeAsync(EmbeddingProviderMode.LocalHashing))" />
+    <Button Text="Download model"
+            ButtonStyle="ButtonStyle.Light"
+            Click="DownloadAsync"
+            IsBusy="@IsDownloading" />
+</Stack>
+
+@code {
+    [Parameter]
+    public EmbeddingProviderMode Mode { get; set; }
+
+    [Parameter]
+    public EventCallback<EmbeddingProviderMode> ModeChanged { get; set; }
+
+    [Parameter]
+    public EventCallback DownloadRequested { get; set; }
+
+    [Parameter]
+    public bool IsDownloading { get; set; }
+
+    private Task SelectModeAsync(EmbeddingProviderMode mode)
+        => ModeChanged.InvokeAsync(mode);
+
+    private Task DownloadAsync()
+        => DownloadRequested.InvokeAsync();
+
+    private ButtonStyle ResolveModeStyle(EmbeddingProviderMode mode)
+        => Mode == mode ? ButtonStyle.Primary : ButtonStyle.Light;
+}

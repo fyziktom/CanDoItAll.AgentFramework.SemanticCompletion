@@ -1,4 +1,4 @@
-namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
+namespace CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 
 public sealed class HuggingFaceModelDownloadOptions
 {

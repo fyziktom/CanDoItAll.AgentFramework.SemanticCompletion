@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CanDoItAll.AgentFramework.SemanticCompletion.Driver\CanDoItAll.AgentFramework.SemanticCompletion.Driver.csproj" />
+    <ProjectReference Include="..\..\src\CanDoItAll.AgentFramework.SemanticCompletion.Onnx\CanDoItAll.AgentFramework.SemanticCompletion.Onnx.csproj" />
   </ItemGroup>
 
 </Project>

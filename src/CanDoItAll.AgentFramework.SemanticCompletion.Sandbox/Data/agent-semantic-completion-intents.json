@@ -1,6 +1,5 @@
 {
   "schemaVersion": 1,
-  "vectorProfile": "local-hashing-v1",
   "defaultAcceptThreshold": 0.82,
   "defaultWeakThreshold": 0.74,
   "defaultMinimumMargin": 0.04,
@@ -53,20 +52,6 @@
         "finalizer submitted",
         "evidence refs recorded",
         "proof succeeded"
-      ],
-      "negativeGuards": [
-        "not complete",
-        "not done",
-        "not finished",
-        "not all finished",
-        "not fully complete",
-        "cannot complete",
-        "could not complete",
-        "almost complete",
-        "partially complete",
-        "failed",
-        "blocked",
-        "waiting"
       ]
     },
     {
@@ -107,8 +92,7 @@
         "broken",
         "could not complete",
         "cannot complete"
-      ],
-      "negativeGuards": []
+      ]
     },
     {
       "intentKey": "agent_work_blocked",
@@ -142,8 +126,7 @@
         "capability gap",
         "protected path",
         "tool denied"
-      ],
-      "negativeGuards": []
+      ]
     },
     {
       "intentKey": "agent_needs_human_input",
@@ -176,8 +159,7 @@
         "pending approval",
         "human escalation",
         "manual rerun"
-      ],
-      "negativeGuards": []
+      ]
     },
     {
       "intentKey": "agent_work_in_progress",
@@ -216,8 +198,7 @@
         "retry scheduled",
         "proofs to rerun",
         "provisioning"
-      ],
-      "negativeGuards": []
+      ]
     },
     {
       "intentKey": "agent_work_refused",
@@ -245,8 +226,7 @@
         "policy rejected",
         "denied",
         "refused"
-      ],
-      "negativeGuards": []
+      ]
     }
   ],
   "guardPhrases": {

@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Matching;
+namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Text;
 
-public static partial class TextNormalizer
+internal static partial class TextNormalizer
 {
     public static string Normalize(string? text)
     {

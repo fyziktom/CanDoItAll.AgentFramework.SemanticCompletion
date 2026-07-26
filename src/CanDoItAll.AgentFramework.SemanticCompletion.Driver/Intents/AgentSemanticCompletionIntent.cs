@@ -15,6 +15,4 @@ public sealed class AgentSemanticCompletionIntent
     public List<string> CanonicalPhrases { get; init; } = [];
 
     public List<string> PositiveTerms { get; init; } = [];
-
-    public List<string> NegativeGuards { get; init; } = [];
 }

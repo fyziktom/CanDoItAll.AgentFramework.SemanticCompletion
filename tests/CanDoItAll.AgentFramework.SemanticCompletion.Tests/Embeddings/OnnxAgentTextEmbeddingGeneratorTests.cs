@@ -1,5 +1,6 @@
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Vectors;
+using CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Tests.Embeddings;
 
@@ -21,7 +22,7 @@ public sealed class OnnxAgentTextEmbeddingGeneratorTests
         var first = options.CreateProfile(384);
         var second = options.CreateProfile(384);
 
-        Assert.Equal(AgentTextEmbeddingProviderNames.Onnx, first.ProviderName);
+        Assert.Equal(OnnxAgentTextEmbeddingProviderNames.Onnx, first.ProviderName);
         Assert.Equal("Xenova/all-MiniLM-L6-v2", first.ModelId);
         Assert.Equal("test-version", first.ModelVersion);
         Assert.Equal(384, first.Dimension);
@@ -60,7 +61,7 @@ public sealed class OnnxAgentTextEmbeddingGeneratorTests
 
         Assert.Equal(384, embedding.Vector.Length);
         Assert.Equal(1, VectorNormalizer.L2Norm(embedding.Vector), precision: 5);
-        Assert.Equal(AgentTextEmbeddingProviderNames.Onnx, embedding.Profile.ProviderName);
+        Assert.Equal(OnnxAgentTextEmbeddingProviderNames.Onnx, embedding.Profile.ProviderName);
         Assert.Equal("Xenova/all-MiniLM-L6-v2", embedding.Profile.ModelId);
         Assert.Equal(384, embedding.Profile.Dimension);
         Assert.True(embedding.Profile.IsNormalized);

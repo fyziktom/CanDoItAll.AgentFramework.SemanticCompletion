@@ -1,4 +1,4 @@
-using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
+using CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Tests.Embeddings;
 

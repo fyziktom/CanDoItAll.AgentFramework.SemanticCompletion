@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CanDoItAll.AgentFramework.SemanticCompletion.Driver/CanDoItAll.AgentFramework.SemanticCompletion.Driver.csproj" />
+    <Project Path="src/CanDoItAll.AgentFramework.SemanticCompletion.Onnx/CanDoItAll.AgentFramework.SemanticCompletion.Onnx.csproj" />
     <Project Path="src/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox/CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.csproj" />
   </Folder>
   <Folder Name="/tests/">

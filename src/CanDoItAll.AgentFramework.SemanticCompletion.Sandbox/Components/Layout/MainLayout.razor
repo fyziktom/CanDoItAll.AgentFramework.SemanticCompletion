@@ -1,0 +1,26 @@
+@namespace CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.Components
+@inherits LayoutComponentBase
+@implements IAsyncDisposable
+
+<ThemeHost ThemeKey="@CadThemes.Light">
+    <Layout FitViewport="true"
+            LockOverflow="true"
+            Class="semantic-completion-shell">
+        <SideMenu MenuId="@MenuId"
+                  Title="Semantic completion"
+                  Subtitle="Agent Framework sandbox"
+                  Icon="psychology"
+                  Items="@NavigationItems"
+                  FillHeight="true"
+                  @bind-Expanded="menuExpanded"
+                  ItemSelected="NavigateAsync" />
+
+        <Body Scrollable="true" Class="min-h-0">
+            @Body
+        </Body>
+    </Layout>
+
+    <DialogHost />
+    <Tooltip />
+    <Notification Position="NotificationPosition.TopRight" />
+</ThemeHost>

@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Metrics;
+using CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 using CanDoItAll.AgentFramework.SemanticCompletion.Sandbox.Services;
 
 namespace CanDoItAll.AgentFramework.SemanticCompletion.Sandbox;

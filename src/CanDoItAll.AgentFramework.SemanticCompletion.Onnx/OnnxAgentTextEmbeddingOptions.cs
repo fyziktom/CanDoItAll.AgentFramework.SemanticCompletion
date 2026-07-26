@@ -1,10 +1,11 @@
 using System.Globalization;
+using CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
 
-namespace CanDoItAll.AgentFramework.SemanticCompletion.Driver.Embeddings;
+namespace CanDoItAll.AgentFramework.SemanticCompletion.Onnx;
 
 public sealed class OnnxAgentTextEmbeddingOptions
 {
-    public string ProviderName { get; set; } = AgentTextEmbeddingProviderNames.Onnx;
+    public string ProviderName { get; set; } = OnnxAgentTextEmbeddingProviderNames.Onnx;
 
     public string ModelId { get; set; } = "Xenova/all-MiniLM-L6-v2";
 

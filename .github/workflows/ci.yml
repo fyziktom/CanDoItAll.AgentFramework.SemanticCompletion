@@ -37,13 +37,12 @@ jobs:
         run: >
           ./tools/validation/Test-Repository.ps1
           -Version "0.0.0-ci.${{ github.run_number }}"
-          -OutputDirectory "artifacts/packages/ci-${{ github.run_number }}"
 
       - name: Upload package proof
         uses: actions/upload-artifact@v4
         with:
           name: semantic-completion-packages
           path: |
-            artifacts/packages/ci-${{ github.run_number }}/*.nupkg
-            artifacts/packages/ci-${{ github.run_number }}/*.snupkg
+            artifacts/packages/**/*.nupkg
+            artifacts/packages/**/*.snupkg
           if-no-files-found: error

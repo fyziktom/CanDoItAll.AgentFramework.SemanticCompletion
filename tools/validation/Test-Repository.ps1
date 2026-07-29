@@ -76,9 +76,10 @@ if ($iconHash -ne $expectedIconHash) {
 }
 
 $licenseText = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot 'LICENSE')
-if ($licenseText -notmatch 'MIT-Derived License with CanDoItAll Website Link Requirement' -or
-    $licenseText -notmatch 'https://aicandoitall\.com') {
-    throw 'Repository LICENSE does not contain the canonical family license and website link.'
+if ($licenseText -notmatch 'Permission is hereby granted, free of charge' -or
+    $licenseText -notmatch 'THE SOFTWARE IS PROVIDED "AS IS"' -or
+    $licenseText -match 'website[- ]link requirement') {
+    throw 'Repository LICENSE is not the canonical unmodified MIT license.'
 }
 
 [xml]$nugetConfig = Get-Content -Raw -LiteralPath (

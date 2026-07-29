@@ -43,7 +43,6 @@ $expectedProjectUrl = 'https://aicandoitall.com/'
 $expectedRepositoryUrl = (
     'https://github.com/fyziktom/CanDoItAll.AgentFramework.SemanticCompletion'
 )
-$licensePath = Join-Path $repositoryRoot 'LICENSE'
 $iconPath = Join-Path $repositoryRoot 'docs\package-icon.png'
 $expectedIconHash = '02B338424A63193ECE3E25BC7E15A1E8F382E3E64C6DF80D24279C0C0FDA130E'
 $packageSpecifications = @(
@@ -79,7 +78,7 @@ $packageSpecifications = @(
     }
 )
 
-foreach ($requiredPath in @($licensePath, $iconPath)) {
+foreach ($requiredPath in @($iconPath)) {
     if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
         throw "Required repository asset does not exist: $requiredPath"
     }
@@ -230,7 +229,7 @@ function Read-PackageRecord {
         $licenseNode = $metadata.SelectSingleNode("*[local-name()='license']")
         $repositoryNode = $metadata.SelectSingleNode("*[local-name()='repository']")
         $assetHashes = @{}
-        foreach ($assetName in @('LICENSE', 'package-icon.png', 'README.md')) {
+        foreach ($assetName in @('package-icon.png', 'README.md')) {
             $matchingEntries = @(
                 $archive.Entries |
                     Where-Object {
@@ -521,10 +520,10 @@ foreach ($specification in $packageSpecifications) {
             "and URL '$expectedRepositoryUrl'."
         )
     }
-    if ($record.LicenseType -ne 'file' -or $record.LicenseValue -ne 'LICENSE') {
+    if ($record.LicenseType -ne 'expression' -or $record.LicenseValue -ne 'MIT') {
         throw (
             "Package '$($record.PackageId)' must declare " +
-            "<license type=`"file`">LICENSE</license>."
+            "<license type=`"expression`">MIT</license>."
         )
     }
     if ($record.Icon -ne 'package-icon.png') {
@@ -598,7 +597,6 @@ foreach ($specification in $packageSpecifications) {
     }
 
     $expectedAssetHashes = @{
-        'LICENSE' = (Get-FileHash -LiteralPath $licensePath -Algorithm SHA256).Hash
         'package-icon.png' = $expectedIconHash
         'README.md' = (
             Get-FileHash -LiteralPath $specification.ReadmePath -Algorithm SHA256

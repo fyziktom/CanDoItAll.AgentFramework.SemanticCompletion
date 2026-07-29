@@ -13,6 +13,11 @@ NuGet API key. Uses NUGET_API_KEY when set. The key is never written to output.
 
 .PARAMETER NoBuild
 Publishes already-built exact artifacts from PackageDirectory.
+
+.PARAMETER PackageDirectory
+Exact package directory. When omitted for a build-and-publish run, a
+versioned, timestamped child is created below artifacts/packages. It is
+required with -NoBuild.
 #>
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
 param(
@@ -97,9 +102,13 @@ if ([System.Uri]::TryCreate(
 }
 
 if ([string]::IsNullOrWhiteSpace($PackageDirectory)) {
-    $PackageDirectory = Join-Path (
-        $repositoryRoot
-    ) "artifacts\packages\$effectiveVersion"
+    if ($NoBuild) {
+        throw 'PackageDirectory is required with -NoBuild so an exact prior run is selected.'
+    }
+    $runTimestamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
+    $PackageDirectory = Join-Path $repositoryRoot (
+        "artifacts\packages\${effectiveVersion}_$runTimestamp"
+    )
 }
 elseif (-not [System.IO.Path]::IsPathRooted($PackageDirectory)) {
     $PackageDirectory = Join-Path $repositoryRoot $PackageDirectory

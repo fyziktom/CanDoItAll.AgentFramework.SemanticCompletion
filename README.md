@@ -4,7 +4,7 @@
 [![Driver version](https://img.shields.io/nuget/v/CanDoItAll.AgentFramework.SemanticCompletion.Driver.svg?logo=nuget&label=Driver)](https://www.nuget.org/packages/CanDoItAll.AgentFramework.SemanticCompletion.Driver)
 [![Driver downloads](https://img.shields.io/nuget/dt/CanDoItAll.AgentFramework.SemanticCompletion.Driver.svg?logo=nuget&label=Driver%20downloads)](https://www.nuget.org/packages/CanDoItAll.AgentFramework.SemanticCompletion.Driver)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![License](https://img.shields.io/badge/license-MIT--derived%20with%20website%20link-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Semantic ranking and guarded classification for agent-completion signals and other
 enum-backed intent catalogs, with a lightweight core Driver and an optional local ONNX
@@ -164,8 +164,8 @@ Build packages without editing project files:
 
 `-Version` is optional for local package builds and is forwarded to restore, build, test,
 and pack. When omitted, the repository-owned pre-1.0 baseline is `0.1.0`; publishing
-still requires an explicit version. Generated packages are written below
-`artifacts/packages` by default.
+still requires an explicit version. Each default build is isolated below
+`artifacts/packages/<version>_<timestamp>`.
 
 Publishing is a distinct explicit action. It requires an exact version and explicit
 source argument; the API key comes from the caller's secure environment:
@@ -177,8 +177,8 @@ $env:NUGET_SOURCE = 'https://api.nuget.org/v3/index.json'
 .\tools\deployment\nugets\Publish-NuGets.ps1 -Version 1.2.3 -Source $env:NUGET_SOURCE
 ```
 
-The publish tool builds into a version-specific directory, validates exact package IDs
-and versions, verifies README/license/icon bytes and repository metadata, then pushes
+The publish tool builds into a version-and-timestamp-specific directory, validates exact
+package IDs and versions, verifies README/icon bytes, MIT metadata, and repository metadata, then pushes
 only those validated artifacts.
 
 The source must be a named NuGet source or a credential-free absolute URL. URLs containing
@@ -194,7 +194,7 @@ partial failure, resolve the cause and recover from the already validated artifa
 .\tools\deployment\nugets\Publish-NuGets.ps1 `
   -Version 1.2.3 `
   -Source $env:NUGET_SOURCE `
-  -PackageDirectory artifacts/packages/1.2.3 `
+  -PackageDirectory artifacts/packages/1.2.3_20260729-153045123 `
   -NoBuild `
   -SkipDuplicate
 ```
@@ -204,11 +204,7 @@ With `-SkipDuplicate`, a successful CLI exit is reported as
 
 ## License And Contributions
 
-This repository uses the
-[MIT-Derived License with CanDoItAll Website Link Requirement](LICENSE). Redistributions
-of the software or a substantial portion of it in source or binary form must include at
-least one link to [aicandoitall.com](https://aicandoitall.com). One such link satisfies
-the added condition for a distribution containing multiple covered CanDoItAll libraries.
+This repository uses the [MIT License](LICENSE).
 
 Code contributions are limited to partners approved by the maintainer. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and contact the `fyziktom` account on LinkedIn before

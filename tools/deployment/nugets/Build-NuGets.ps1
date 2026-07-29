@@ -6,13 +6,18 @@ Restores, builds, tests, and packs the repository's two public NuGet packages.
 Build configuration. The default is Release.
 
 .PARAMETER OutputDirectory
-Absolute or repository-relative package destination.
+Absolute or repository-relative package destination. When omitted, a
+versioned, timestamped run directory is created below artifacts/packages.
 
 .PARAMETER NoRestore
 Skips restore when the caller guarantees it has already completed.
 
 .PARAMETER Version
 Optional package version override without editing committed project files.
+
+.PARAMETER CreateRunDirectory
+Treats an explicitly supplied OutputDirectory as a root and creates a
+versioned, timestamped child below it.
 
 .EXAMPLE
 .\tools\deployment\nugets\Build-NuGets.ps1 -Version '1.2.3'
@@ -26,7 +31,9 @@ param(
 
     [switch]$NoRestore,
 
-    [string]$Version = ''
+    [string]$Version = '',
+
+    [switch]$CreateRunDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -72,6 +79,7 @@ $solutionPath = Join-Path (
     $repositoryRoot
 ) 'CanDoItAll.AgentFramework.SemanticCompletion.slnx'
 $nugetConfigPath = Join-Path $repositoryRoot 'NuGet.config'
+$directoryBuildPropsPath = Join-Path $repositoryRoot 'Directory.Build.props'
 $packageProjects = @(
     Join-Path (
         $repositoryRoot
@@ -87,6 +95,7 @@ $packageValidatorPath = Join-Path (
 foreach ($requiredPath in @(
         $solutionPath,
         $nugetConfigPath,
+        $directoryBuildPropsPath,
         $packageValidatorPath
     ) + $packageProjects) {
     if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
@@ -95,6 +104,16 @@ foreach ($requiredPath in @(
 }
 
 $effectiveVersion = $Version.Trim()
+if ([string]::IsNullOrWhiteSpace($effectiveVersion)) {
+    [xml]$directoryBuildProps = Get-Content -LiteralPath $directoryBuildPropsPath -Raw
+    $versionNode = $directoryBuildProps.SelectSingleNode(
+        '/Project/PropertyGroup/*[self::Version or self::VersionPrefix][normalize-space(text()) != "" and not(contains(text(), "$("))]'
+    )
+    if ($null -eq $versionNode) {
+        throw 'Directory.Build.props must define a literal committed Version or VersionPrefix.'
+    }
+    $effectiveVersion = $versionNode.InnerText.Trim()
+}
 Assert-NuGetVersion -Value $effectiveVersion
 $msbuildProperties = @()
 if (-not [string]::IsNullOrWhiteSpace($effectiveVersion)) {
@@ -102,10 +121,23 @@ if (-not [string]::IsNullOrWhiteSpace($effectiveVersion)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
-    $OutputDirectory = Join-Path $repositoryRoot 'artifacts\packages'
+    $outputRoot = Join-Path $repositoryRoot 'artifacts\packages'
+    $createRunDirectory = $true
 }
-elseif (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {
-    $OutputDirectory = Join-Path $repositoryRoot $OutputDirectory
+elseif ([System.IO.Path]::IsPathRooted($OutputDirectory)) {
+    $outputRoot = $OutputDirectory
+    $createRunDirectory = $CreateRunDirectory.IsPresent
+}
+else {
+    $outputRoot = Join-Path $repositoryRoot $OutputDirectory
+    $createRunDirectory = $CreateRunDirectory.IsPresent
+}
+if ($createRunDirectory) {
+    $runTimestamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
+    $OutputDirectory = Join-Path $outputRoot "${effectiveVersion}_$runTimestamp"
+}
+else {
+    $OutputDirectory = $outputRoot
 }
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 
@@ -183,12 +215,10 @@ foreach ($packageProject in $packageProjects) {
         -Arguments $packArguments
 }
 
-if (-not [string]::IsNullOrWhiteSpace($effectiveVersion)) {
-    & $packageValidatorPath `
-        -PackageDirectory $OutputDirectory `
-        -ExpectedVersion $effectiveVersion |
-        Out-Null
-}
+& $packageValidatorPath `
+    -PackageDirectory $OutputDirectory `
+    -ExpectedVersion $effectiveVersion |
+    Out-Null
 
 [pscustomobject]@{
     Repository = Split-Path $repositoryRoot -Leaf

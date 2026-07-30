@@ -21,10 +21,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
           cache: true
@@ -39,10 +39,10 @@ jobs:
           -Version "0.0.0-ci.${{ github.run_number }}"
 
       - name: Upload package proof
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: semantic-completion-packages
           path: |
-            artifacts/packages/**/*.nupkg
-            artifacts/packages/**/*.snupkg
+            artifacts/validation/packages/**/*.nupkg
+            artifacts/validation/packages/**/*.snupkg
           if-no-files-found: error

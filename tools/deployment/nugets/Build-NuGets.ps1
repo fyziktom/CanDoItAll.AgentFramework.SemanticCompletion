@@ -68,13 +68,20 @@ function Invoke-DotNet {
         [string[]]$Arguments
     )
 
-    & dotnet @Arguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "$Operation failed with exit code $LASTEXITCODE."
+    Push-Location -LiteralPath $repositoryRoot
+    try {
+        & dotnet @Arguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "$Operation failed with exit code $LASTEXITCODE."
+        }
+    }
+    finally {
+        Pop-Location
     }
 }
 
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+$globalJsonPath = Join-Path $repositoryRoot 'global.json'
 $solutionPath = Join-Path (
     $repositoryRoot
 ) 'CanDoItAll.AgentFramework.SemanticCompletion.slnx'
@@ -93,6 +100,7 @@ $packageValidatorPath = Join-Path (
 ) 'tools\validation\Test-NuGetPackages.ps1'
 
 foreach ($requiredPath in @(
+        $globalJsonPath,
         $solutionPath,
         $nugetConfigPath,
         $directoryBuildPropsPath,

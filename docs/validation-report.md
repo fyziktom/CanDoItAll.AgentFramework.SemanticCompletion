@@ -13,7 +13,7 @@ Run the gate from the repository root with the SDK selected by
 
 ```powershell
 git submodule update --init
-./tools/validation/Test-Repository.ps1 -Version 0.1.19
+./tools/validation/Test-Repository.ps1 -Version 0.3.0
 ```
 
 The [CI workflow](../.github/workflows/ci.yml) repeats the gate with isolated

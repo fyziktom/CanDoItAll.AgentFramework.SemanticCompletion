@@ -158,14 +158,14 @@ the Driver embedding contract, and Sandbox to use the pinned BaseLib source revi
 
 ## Packaging And Release
 
-Driver and Onnx share the patch version `0.1.19` in `Directory.Build.props`.
+Driver and Onnx share the release version `0.3.0` in `Directory.Build.props`.
 Their public APIs are unchanged. Both use the .NET 10.0.15 Microsoft.Extensions
 dependencies. Normal CI builds use `0.0.0-ci.<run>` as the package version.
 
 Build packages from the reviewed checkout:
 
 ```powershell
-.\tools\deployment\nugets\Build-NuGets.ps1 -Version 0.1.19
+.\tools\deployment\nugets\Build-NuGets.ps1 -Version 0.3.0
 ```
 
 `-Version` is optional for local package builds and is forwarded to restore, build, test,
@@ -179,8 +179,8 @@ source argument; the API key comes from the caller's secure environment:
 ```powershell
 # Set NUGET_API_KEY through the caller's secure environment or secret store.
 $env:NUGET_SOURCE = 'https://api.nuget.org/v3/index.json'
-.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.1.19 -Source $env:NUGET_SOURCE -WhatIf
-.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.1.19 -Source $env:NUGET_SOURCE
+.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.3.0 -Source $env:NUGET_SOURCE -WhatIf
+.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.3.0 -Source $env:NUGET_SOURCE
 ```
 
 The publish tool builds into a version-and-timestamp-specific directory, validates exact
@@ -199,7 +199,7 @@ directory named in the failure receipt. Recover from those validated artifacts:
 
 ```powershell
 .\tools\deployment\nugets\Publish-NuGets.ps1 `
-  -Version 0.1.19 `
+  -Version 0.3.0 `
   -Source $env:NUGET_SOURCE `
   -PackageDirectory $candidateDirectory `
   -NoBuild `

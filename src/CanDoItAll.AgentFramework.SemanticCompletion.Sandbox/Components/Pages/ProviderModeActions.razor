@@ -2,16 +2,16 @@
        Wrap="FlexWrap.Wrap"
        GapScale="LayoutGap.Small">
     <Button Text="Auto provider"
-            ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.Auto)"
+            Tone="@ResolveModeTone(EmbeddingProviderMode.Auto)"
             Click="@(() => SelectModeAsync(EmbeddingProviderMode.Auto))" />
     <Button Text="ONNX"
-            ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.Onnx)"
+            Tone="@ResolveModeTone(EmbeddingProviderMode.Onnx)"
             Click="@(() => SelectModeAsync(EmbeddingProviderMode.Onnx))" />
     <Button Text="Local hash"
-            ButtonStyle="@ResolveModeStyle(EmbeddingProviderMode.LocalHashing)"
+            Tone="@ResolveModeTone(EmbeddingProviderMode.LocalHashing)"
             Click="@(() => SelectModeAsync(EmbeddingProviderMode.LocalHashing))" />
     <Button Text="Download model"
-            ButtonStyle="ButtonStyle.Light"
+            Tone="ButtonTone.Default"
             Click="DownloadAsync"
             IsBusy="@IsDownloading" />
 </Stack>
@@ -35,6 +35,6 @@
     private Task DownloadAsync()
         => DownloadRequested.InvokeAsync();
 
-    private ButtonStyle ResolveModeStyle(EmbeddingProviderMode mode)
-        => Mode == mode ? ButtonStyle.Primary : ButtonStyle.Light;
+    private ButtonTone ResolveModeTone(EmbeddingProviderMode mode)
+        => Mode == mode ? ButtonTone.Primary : ButtonTone.Default;
 }

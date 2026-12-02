@@ -64,16 +64,16 @@
                 <Stack GapScale="LayoutGap.Medium" AlignItems="AlignItems.Stretch">
                     <Grid Gap="LayoutGap.Medium" ColumnsLg="2">
                         <FormField Text="Dataset">
-                            <TextBox Immediate="true" @bind-Value="datasetPath" />
+                            <TextInput Immediate="true" @bind-Value="datasetPath" />
                         </FormField>
                         <FormField Text="Thresholds">
-                            <TextBox Immediate="true" @bind-Value="thresholdPath" />
+                            <TextInput Immediate="true" @bind-Value="thresholdPath" />
                         </FormField>
                         <FormField Text="Intent fixture">
-                            <TextBox Immediate="true" @bind-Value="intentPath" />
+                            <TextInput Immediate="true" @bind-Value="intentPath" />
                         </FormField>
                         <FormField Text="Model directory">
-                            <TextBox Immediate="true" @bind-Value="modelDirectory" />
+                            <TextInput Immediate="true" @bind-Value="modelDirectory" />
                         </FormField>
                     </Grid>
 
@@ -144,15 +144,15 @@
                              Description="Submit representative agent output and inspect the typed decision returned by the driver.">
                     <Stack GapScale="LayoutGap.Medium" AlignItems="AlignItems.Stretch">
                         <FormField Text="Agent output">
-                            <TextArea Rows="7" Immediate="true" @bind-Value="inputText" />
+                            <TextAreaInput Rows="7" Immediate="true" @bind-Value="inputText" />
                         </FormField>
 
                         <Grid Gap="LayoutGap.Medium" ColumnsMd="2">
                             <FormField Text="Intent fixture">
-                                <TextBox Immediate="true" @bind-Value="intentPath" />
+                                <TextInput Immediate="true" @bind-Value="intentPath" />
                             </FormField>
                             <FormField Text="Model directory">
-                                <TextBox Immediate="true" @bind-Value="modelDirectory" />
+                                <TextInput Immediate="true" @bind-Value="modelDirectory" />
                             </FormField>
                         </Grid>
 

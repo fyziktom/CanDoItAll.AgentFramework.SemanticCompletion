@@ -11,7 +11,7 @@ This decision is based on the full-solution CodeAnalytics snapshot
 The source-project graph is acyclic, but publication is blocked until the
 following defects are closed:
 
-- the Sandbox must consume BaseLib from NuGet instead of a sibling checkout;
+- the Sandbox consumes BaseLib from the pinned Components submodule;
 - non-normalized embedding vectors must use full cosine similarity;
 - the agent classifier must delegate to the generic semantic classifier;
 - the ONNX native dependency must not be forced on core Driver consumers;
@@ -50,13 +50,13 @@ Driver
 Onnx
   ^        ^
   |        |
-Sandbox ---+---- BaseLib (NuGet)
+Sandbox ---+---- BaseLib (pinned submodule)
 
 Tests -> Driver + Onnx
 ```
 
 No production project may reference the Sandbox. Driver must not reference
-ONNX Runtime or the Onnx project. BaseLib is an external NuGet dependency of
+ONNX Runtime or the Onnx project. BaseLib is a pinned source dependency of
 the Sandbox only.
 
 ## Design and pattern selection records

@@ -4,8 +4,7 @@
 
 <ThemeHost ThemeKey="@CadThemes.Light">
     <Layout FitViewport="true"
-            LockOverflow="true"
-            Class="semantic-completion-shell">
+            LockOverflow="true">
         <SideMenu MenuId="@MenuId"
                   Title="Semantic completion"
                   Subtitle="Agent Framework sandbox"
@@ -15,7 +14,7 @@
                   @bind-Expanded="menuExpanded"
                   ItemSelected="NavigateAsync" />
 
-        <Body Scrollable="true" Class="min-h-0">
+        <Body FillHeight="true" Scrollable="true">
             @Body
         </Body>
     </Layout>

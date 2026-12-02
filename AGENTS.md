@@ -14,7 +14,7 @@ SharedInfo is a child of this repository or that every machine uses the same roo
 - This repository owns the semantic-completion Driver and optional ONNX provider
   packages, their tests, package validation, and the Sandbox used to exercise them.
 - Driver owns contracts and classification policy and must not depend on ONNX Runtime.
-  Onnx implements Driver's embedding abstraction; Sandbox consumes BaseLib from NuGet.
+  Onnx implements Driver's embedding abstraction; Sandbox consumes BaseLib from the pinned Components submodule.
 - Shipping project files must not depend on sibling source checkouts.
 
 ## Commands

@@ -152,7 +152,6 @@ $onnxProject = Read-ProjectXml -Path $onnxProjectPath
 $sandboxProject = Read-ProjectXml -Path $sandboxProjectPath
 $driverDependencies = @(Get-PackageReferenceIds -Project $driverProject)
 $onnxDependencies = @(Get-PackageReferenceIds -Project $onnxProject)
-$sandboxDependencies = @(Get-PackageReferenceIds -Project $sandboxProject)
 
 if (Test-ContainsDependency `
         -Dependencies $driverDependencies `
@@ -164,10 +163,11 @@ if (-not (Test-ContainsDependency `
         -ExpectedDependency 'Microsoft.ML.OnnxRuntime')) {
     throw 'Onnx must reference Microsoft.ML.OnnxRuntime.'
 }
-if (-not (Test-ContainsDependency `
-        -Dependencies $sandboxDependencies `
-        -ExpectedDependency 'CanDoItAll.Components.BaseLib')) {
-    throw 'Sandbox must consume CanDoItAll.Components.BaseLib from NuGet.'
+$baseLibReference = $sandboxProject.SelectSingleNode(
+    "/Project/ItemGroup/ProjectReference[@Include='../../vendor/CanDoItAll.Components/src/CanDoItAll.Components.BaseLib/CanDoItAll.Components.BaseLib.csproj']"
+)
+if ($null -eq $baseLibReference) {
+    throw 'Sandbox must reference BaseLib from the pinned Components submodule.'
 }
 
 $repositoryPrefix = $repositoryRoot.TrimEnd(

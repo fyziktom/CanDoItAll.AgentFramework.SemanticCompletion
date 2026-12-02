@@ -23,9 +23,11 @@ This repository owns:
 This repository does not own:
 
 - the Agent Framework's structured DTO/finalizer contracts;
-- CanDoItAll BaseLib components, which are consumed from NuGet;
+- CanDoItAll BaseLib components, pinned in the sandbox submodule;
 - hosted model repositories or third-party ONNX Runtime behavior;
 - application-specific authorization, tenancy, or persistence policy.
+
+Initialize the sandbox UI dependency after cloning or pulling with `git submodule update --init`.
 
 ## Projects And Packages
 
@@ -42,7 +44,7 @@ The supported dependency direction is:
 Driver <- Onnx
    ^        ^
    |        |
-   +---- Sandbox ---- BaseLib (NuGet)
+   +---- Sandbox ---- BaseLib (pinned submodule)
 ```
 
 ## Intended Role
@@ -151,8 +153,7 @@ maximum.
 - [Security](SECURITY.md)
 
 The architecture gate requires Driver to remain free of ONNX Runtime, Onnx to implement
-the Driver embedding contract, and Sandbox to use the released BaseLib package rather
-than a sibling source path.
+the Driver embedding contract, and Sandbox to use the pinned BaseLib source revision.
 
 ## Packaging And Release
 

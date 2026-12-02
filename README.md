@@ -83,7 +83,7 @@ ranker.
 
 ## Requirements
 
-- .NET SDK pinned by `global.json`
+- .NET SDK pinned by [`global.json`](global.json) for building the repository. The published libraries target `net10.0`.
 - NuGet access through the repository-owned `NuGet.config`
 - Optional local model storage and network access only when downloading an ONNX model
 
@@ -101,13 +101,14 @@ Add ONNX support only when the application needs it:
 dotnet add package CanDoItAll.AgentFramework.SemanticCompletion.Onnx
 ```
 
-See each package's NuGet README for its supported registration and configuration surface.
+See the [Driver registration and classification examples](src/CanDoItAll.AgentFramework.SemanticCompletion.Driver/README.md) and [ONNX model setup](src/CanDoItAll.AgentFramework.SemanticCompletion.Onnx/README.md).
 
 ## Build And Test
 
 Run from the repository root:
 
 ```powershell
+git submodule update --init
 dotnet restore CanDoItAll.AgentFramework.SemanticCompletion.slnx --configfile NuGet.config
 dotnet build CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-restore
 dotnet test CanDoItAll.AgentFramework.SemanticCompletion.slnx --configuration Release --no-build
@@ -157,15 +158,19 @@ the Driver embedding contract, and Sandbox to use the pinned BaseLib source revi
 
 ## Packaging And Release
 
-Build packages without editing project files:
+Driver and Onnx share the patch version `0.1.19` in `Directory.Build.props`.
+Their public APIs are unchanged. Both use the .NET 10.0.15 Microsoft.Extensions
+dependencies. Normal CI builds use `0.0.0-ci.<run>` as the package version.
+
+Build packages from the reviewed checkout:
 
 ```powershell
-.\tools\deployment\nugets\Build-NuGets.ps1 -Version 1.2.3
+.\tools\deployment\nugets\Build-NuGets.ps1 -Version 0.1.19
 ```
 
 `-Version` is optional for local package builds and is forwarded to restore, build, test,
-and pack. When omitted, the repository-owned pre-1.0 baseline is `0.1.0`; publishing
-still requires an explicit version. Each default build is isolated below
+and pack. Omitting the override uses the version from `Directory.Build.props`. Publishing
+requires an explicit version. Each default build is isolated below
 `artifacts/packages/<version>_<timestamp>`.
 
 Publishing is a distinct explicit action. It requires an exact version and explicit
@@ -174,8 +179,8 @@ source argument; the API key comes from the caller's secure environment:
 ```powershell
 # Set NUGET_API_KEY through the caller's secure environment or secret store.
 $env:NUGET_SOURCE = 'https://api.nuget.org/v3/index.json'
-.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 1.2.3 -Source $env:NUGET_SOURCE -WhatIf
-.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 1.2.3 -Source $env:NUGET_SOURCE
+.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.1.19 -Source $env:NUGET_SOURCE -WhatIf
+.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.1.19 -Source $env:NUGET_SOURCE
 ```
 
 The publish tool builds into a version-and-timestamp-specific directory, validates exact
@@ -189,13 +194,14 @@ receipts and recovery errors cannot disclose feed credentials. Supply the API ke
 
 NuGet publication is not atomic. The tool emits one receipt after each successful push
 and includes all prior successful package IDs in any later terminating error. After a
-partial failure, resolve the cause and recover from the already validated artifacts:
+partial failure, resolve the cause and set `$candidateDirectory` to the exact output
+directory named in the failure receipt. Recover from those validated artifacts:
 
 ```powershell
 .\tools\deployment\nugets\Publish-NuGets.ps1 `
-  -Version 1.2.3 `
+  -Version 0.1.19 `
   -Source $env:NUGET_SOURCE `
-  -PackageDirectory artifacts/packages/1.2.3_20260729-153045123 `
+  -PackageDirectory $candidateDirectory `
   -NoBuild `
   -SkipDuplicate
 ```

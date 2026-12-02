@@ -9,9 +9,9 @@ handle `fyziktom`. Please wait for approval before preparing or opening a pull r
 ## Development Setup
 
 1. Install the .NET SDK pinned by `global.json`.
-2. Restore from the repository-owned `NuGet.config`.
+2. Run `git submodule update --init` at the repository root, then restore using `NuGet.config`.
 3. Run commands from the repository root.
-4. Download an ONNX model only when exercising the optional ONNX provider or Sandbox.
+4. Download an ONNX model only when exercising the ONNX provider. Local hashing works without a model file.
 
 ## Validation
 
@@ -30,7 +30,7 @@ Package changes must also pass archive validation for both public packages.
   [`docs/architecture/semantic-completion-boundaries.md`](docs/architecture/semantic-completion-boundaries.md).
 - Driver must remain free of ONNX Runtime and provider implementation dependencies.
 - Onnx may depend on Driver; Driver must not depend on Onnx.
-- Sandbox consumes `CanDoItAll.Components.BaseLib` from NuGet, not a sibling checkout.
+- Sandbox builds `CanDoItAll.Components.BaseLib` from the pinned submodule under `vendor/CanDoItAll.Components`. Both shipping packages are UI-independent.
 - Keep generated output and local model state out of Git.
 - Update documentation when public behavior or package contracts change.
 

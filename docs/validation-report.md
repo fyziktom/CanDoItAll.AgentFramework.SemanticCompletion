@@ -1,44 +1,31 @@
-# Validation report
+# Release validation
 
-Status: publishing-preparation gate passed on 2026-07-26.
+## December 2026 release candidate
 
-## Environment
+The repository gate restores, builds, tests, and packs the Driver and Onnx
+projects for .NET 10. It verifies the package README and icon bytes, MIT
+license expression, repository metadata, assembly, XML documentation, and
+portable symbols. It checks the provider-to-Driver version dependency.
+The Sandbox builds with the Components revision pinned under `vendor/`.
 
-- Repository SDK pin: `10.0.200`, `latestPatch`, prerelease disabled
-- Resolved SDK: `10.0.201`
-- Configuration: `Release`
-- Proof package version: `0.0.0-local.7`
-
-## Repository gate
-
-The following release-shaped command passed:
+Run the gate from the repository root with the SDK selected by
+[`global.json`](../global.json):
 
 ```powershell
-.\tools\validation\Test-Repository.ps1 `
-  -Version 0.0.0-local.7 `
-  -OutputDirectory artifacts/validation/packages/0.0.0-local.7 `
-  -NoRestore
+git submodule update --init
+./tools/validation/Test-Repository.ps1 -Version 0.1.19
 ```
 
-Evidence:
+The [CI workflow](../.github/workflows/ci.yml) repeats the gate with isolated
+prerelease versions and uploads both pairs of package and symbols archives.
 
-- Release build: 0 warnings, 0 errors
-- Tests: 81 passed, 0 failed, 0 skipped
-- Driver nupkg and snupkg created
-- Onnx nupkg and snupkg created
-- Exact package IDs and version verified from every nuspec
-- Package project URL and source-repository metadata verified
-- Root package README, repository license, and corporate icon bytes verified
-- Expected net10.0 assembly, XML documentation, and symbol PDB verified
-- Driver contains no Onnx/provider payload and has no ONNX Runtime dependency
-- Onnx depends on the exact proof-version Driver and on Microsoft.ML.OnnxRuntime
-- No unexpected or stale nupkg/snupkg artifacts accepted
+## July 2026 validation record
 
-Restore had already passed for Driver, Onnx, Sandbox, and tests through the
-repository-owned `NuGet.config`, including released
-`CanDoItAll.Components.BaseLib` version `0.1.15`.
+The following results were recorded on 2026-07-26 using SDK 10.0.201,
+BaseLib 0.1.15 and package version `0.0.0-local.7`. They identify the
+scenarios covered by the original publishing review.
 
-## Tooling and safety checks
+### Tooling and safety checks
 
 - All four repository PowerShell entry points parse successfully.
 - Build, publish, and repository entry points honor `-WhatIf`.
@@ -59,7 +46,7 @@ Synthetic negative package fixtures rejected:
 - missing primary assembly payload;
 - bundled provider assembly in Driver.
 
-## Architecture review
+### Architecture review
 
 The final CodeAnalytics snapshot is `snap-20260726204044-987c3e7d`.
 
@@ -72,7 +59,7 @@ The final CodeAnalytics snapshot is `snap-20260726204044-987c3e7d`.
 - Architecture decisions, rejected alternatives, public API policy, and acceptance
   evidence are recorded in `docs/architecture/semantic-completion-boundaries.md`.
 
-## Semantic quality gate
+### Semantic quality gate
 
 The Release-built CLI benchmark ran against the prepared local-hashing fixture:
 
@@ -82,7 +69,7 @@ The Release-built CLI benchmark ran against the prepared local-hashing fixture:
 - 0 hard-negative false-completed classifications;
 - all per-status precision, recall, and F1 metrics at 100.00%.
 
-## Live Sandbox proof
+### Live Sandbox proof
 
 The final Sandbox revision was browser-verified at `http://127.0.0.1:5127/`.
 
@@ -94,11 +81,10 @@ The final Sandbox revision was browser-verified at `http://127.0.0.1:5127/`.
   selecting Classifier closed the menu and changed the route correctly.
 - Desktop and mobile checks had no horizontal overflow and no current-page console
   errors.
-- The managed Sandbox process was intentionally left running for manual testing.
 
-## SharedInfo compatibility
+### SharedInfo compatibility
 
-The current `CanDoItAll.SharedInfo` validator passed with zero failures. Its NuGet
+The `CanDoItAll.SharedInfo` validator passed with zero failures. Its NuGet
 orchestrator recognizes this repository's canonical adapter and returns `Preview` with
 the exact proof version under `-WhatIf -FailOnMissing`.
 

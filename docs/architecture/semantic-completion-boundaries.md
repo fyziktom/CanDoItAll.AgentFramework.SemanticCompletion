@@ -8,8 +8,8 @@ This decision is based on the full-solution CodeAnalytics snapshot
 `snap-20260726190855-7be0776f` and the Driver-only snapshot
 `snap-20260726191901-ef8790ca`.
 
-The source-project graph is acyclic, but publication is blocked until the
-following defects are closed:
+The source-project graph is acyclic. These constraints are checked by the
+repository validation and classification tests:
 
 - the Sandbox consumes BaseLib from the pinned Components submodule;
 - non-normalized embedding vectors must use full cosine similarity;
@@ -19,8 +19,8 @@ following defects are closed:
   classifier construction;
 - structured status input must reject `Unknown`, numeric enum values, and
   undefined statuses;
-- the supported packages must contain consumer-facing READMEs, the repository
-  license, and the corporate package icon.
+- the supported packages must contain consumer-facing READMEs, SPDX MIT
+  license metadata, and the corporate package icon.
 
 ## Responsibility inventory
 
@@ -145,7 +145,7 @@ Publication preparation is complete only when all of the following pass:
    are preserved;
 7. the 111-case benchmark meets its existing thresholds;
 8. Driver has no ONNX Runtime dependency and the Onnx package does;
-9. packages contain the exact requested version, package README, repository
-   license, and corporate icon;
+9. packages contain the exact requested version, package README, SPDX MIT
+   license metadata, and corporate icon;
 10. a fresh architecture snapshot has no project-reference errors or cycles.
 

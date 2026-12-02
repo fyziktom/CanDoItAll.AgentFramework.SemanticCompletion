@@ -6,7 +6,8 @@ This package contains the ONNX adapter, BERT WordPiece tokenizer, and explicit
 Hugging Face model acquisition helper. It depends on the Driver contracts; the
 Driver does not depend on this package.
 
-No model binaries are bundled.
+Install the model and vocabulary before constructing the provider. The
+[model setup below](#acquire-model-assets-explicitly) downloads both files.
 
 ## Install
 

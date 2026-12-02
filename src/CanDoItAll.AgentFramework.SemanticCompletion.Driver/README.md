@@ -15,15 +15,19 @@ dotnet add package CanDoItAll.AgentFramework.SemanticCompletion.Driver
 
 ## Agent-completion API
 
-Register the default singleton driver:
+In a .NET host, register the driver before building the host, then resolve it
+from the built host’s service provider. This console example uses the
+`Microsoft.Extensions.DependencyInjection` package:
 
 ```csharp
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver;
 using CanDoItAll.AgentFramework.SemanticCompletion.Driver.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 
+var services = new ServiceCollection();
 services.AddAgentSemanticCompletionDriver();
 
+using var serviceProvider = services.BuildServiceProvider();
 var driver = serviceProvider.GetRequiredService<IAgentSemanticCompletionDriver>();
 var result = await driver.ClassifyAsync(
     new AgentSemanticCompletionRequest("The requested work is complete."));

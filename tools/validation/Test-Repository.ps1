@@ -121,6 +121,7 @@ function Get-PackageReferenceIds {
 function Test-ContainsDependency {
     param(
         [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
         [string[]]$Dependencies,
 
         [Parameter(Mandatory)]

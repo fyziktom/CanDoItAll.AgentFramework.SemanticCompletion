@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>CanDoItAll.AgentFramework.SemanticCompletion.Driver</AssemblyName>
@@ -9,15 +9,10 @@
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>CanDoItAll.AgentFramework.SemanticCompletion.Driver</PackageId>
-    <Description>Rank text and classify agent completion statuses on .NET 10 with enum-backed intent catalogs, local hashing embeddings, guard rules, confidence thresholds, and dependency injection.</Description>
+    <Description>Rank text and classify agent completion statuses on .NET 11 with enum-backed intent catalogs, local hashing embeddings, guard rules, confidence thresholds, and dependency injection.</Description>
     <PackageTags>candoitall;agent-framework;semantic-completion;classification;embeddings</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.15" />
-  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Intents\Defaults\agent-semantic-completion-candoitall-defaults.json"

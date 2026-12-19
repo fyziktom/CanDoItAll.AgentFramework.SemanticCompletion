@@ -293,6 +293,7 @@ function Read-PackageRecord {
 function Get-DependencyMatches {
     param(
         [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
         [object[]]$DependencyRecords,
 
         [Parameter(Mandatory)]
@@ -533,9 +534,9 @@ foreach ($specification in $packageSpecifications) {
         throw "Package '$($record.PackageId)' readme must be 'README.md'."
     }
 
-    $expectedAssemblyPath = "lib/net10.0/$($record.PackageId).dll"
-    $expectedDocumentationPath = "lib/net10.0/$($record.PackageId).xml"
-    $expectedSymbolPayloadPath = "lib/net10.0/$($record.PackageId).pdb"
+    $expectedAssemblyPath = "lib/net11.0/$($record.PackageId).dll"
+    $expectedDocumentationPath = "lib/net11.0/$($record.PackageId).xml"
+    $expectedSymbolPayloadPath = "lib/net11.0/$($record.PackageId).pdb"
     if (-not (Test-ExactEntry `
             -EntryNames $record.EntryNames `
             -ExpectedEntry $expectedAssemblyPath)) {
@@ -563,21 +564,21 @@ foreach ($specification in $packageSpecifications) {
 
     $mainAssemblyEntries = @(
         $record.EntryNames |
-            Where-Object { $_ -match '^lib/net10\.0/[^/]+\.dll$' }
+            Where-Object { $_ -match '^lib/net11\.0/[^/]+\.dll$' }
     )
     if ($mainAssemblyEntries.Count -ne 1) {
         throw (
-            "Package '$($record.PackageId)' must contain only its own net10.0 assembly; " +
+            "Package '$($record.PackageId)' must contain only its own net11.0 assembly; " +
             "found: $($mainAssemblyEntries -join ', ')."
         )
     }
     $symbolPayloadEntries = @(
         $symbolRecord.EntryNames |
-            Where-Object { $_ -match '^lib/net10\.0/[^/]+\.pdb$' }
+            Where-Object { $_ -match '^lib/net11\.0/[^/]+\.pdb$' }
     )
     if ($symbolPayloadEntries.Count -ne 1) {
         throw (
-            "Symbol package '$($symbolRecord.Path)' must contain only its own net10.0 " +
+            "Symbol package '$($symbolRecord.Path)' must contain only its own net11.0 " +
             "PDB; found: $($symbolPayloadEntries -join ', ')."
         )
     }

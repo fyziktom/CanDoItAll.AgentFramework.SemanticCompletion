@@ -1,7 +1,7 @@
 # CanDoItAll Agent Framework Semantic Completion — ONNX
 
 Optional local ONNX Runtime embeddings for
-`CanDoItAll.AgentFramework.SemanticCompletion.Driver`, targeting .NET 10.
+`CanDoItAll.AgentFramework.SemanticCompletion.Driver`, targeting .NET 11.
 This package contains the ONNX adapter, BERT WordPiece tokenizer, and explicit
 Hugging Face model acquisition helper. It depends on the Driver contracts; the
 Driver does not depend on this package.

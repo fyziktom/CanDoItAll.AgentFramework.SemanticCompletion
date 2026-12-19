@@ -1,7 +1,7 @@
 # CanDoItAll Agent Framework Semantic Completion — Driver
 
 Provider-independent semantic text ranking and guarded agent-completion
-classification for .NET 10.
+classification for .NET 11.
 
 This package contains no ONNX Runtime or remote inference dependency. It
 includes a deterministic local hashing provider so the supported APIs work

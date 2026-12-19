@@ -3,7 +3,7 @@
 [![CI](https://github.com/fyziktom/CanDoItAll.AgentFramework.SemanticCompletion/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/fyziktom/CanDoItAll.AgentFramework.SemanticCompletion/actions/workflows/ci.yml)
 [![Driver version](https://img.shields.io/nuget/v/CanDoItAll.AgentFramework.SemanticCompletion.Driver.svg?logo=nuget&label=Driver)](https://www.nuget.org/packages/CanDoItAll.AgentFramework.SemanticCompletion.Driver)
 [![Driver downloads](https://img.shields.io/nuget/dt/CanDoItAll.AgentFramework.SemanticCompletion.Driver.svg?logo=nuget&label=Driver%20downloads)](https://www.nuget.org/packages/CanDoItAll.AgentFramework.SemanticCompletion.Driver)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Semantic ranking and guarded classification for agent-completion signals and other
@@ -83,7 +83,7 @@ ranker.
 
 ## Requirements
 
-- .NET SDK pinned by [`global.json`](global.json) for building the repository. The published libraries target `net10.0`.
+- .NET SDK pinned by [`global.json`](global.json) for building the repository. The libraries in this branch target `net11.0`.
 - NuGet access through the repository-owned `NuGet.config`
 - Optional local model storage and network access only when downloading an ONNX model
 
@@ -158,14 +158,14 @@ the Driver embedding contract, and Sandbox to use the pinned BaseLib source revi
 
 ## Packaging And Release
 
-Driver and Onnx share the release version `0.3.0` in `Directory.Build.props`.
-Their public APIs are unchanged. Both use the .NET 10.0.15 Microsoft.Extensions
+Driver and Onnx share the release version `0.5.0` in `Directory.Build.props`.
+Both packages now require .NET 11 and use 11.0.1 Microsoft.Extensions
 dependencies. Normal CI builds use `0.0.0-ci.<run>` as the package version.
 
 Build packages from the reviewed checkout:
 
 ```powershell
-.\tools\deployment\nugets\Build-NuGets.ps1 -Version 0.3.0
+.\tools\deployment\nugets\Build-NuGets.ps1 -Version 0.5.0
 ```
 
 `-Version` is optional for local package builds and is forwarded to restore, build, test,
@@ -179,8 +179,8 @@ source argument; the API key comes from the caller's secure environment:
 ```powershell
 # Set NUGET_API_KEY through the caller's secure environment or secret store.
 $env:NUGET_SOURCE = 'https://api.nuget.org/v3/index.json'
-.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.3.0 -Source $env:NUGET_SOURCE -WhatIf
-.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.3.0 -Source $env:NUGET_SOURCE
+.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.5.0 -Source $env:NUGET_SOURCE -WhatIf
+.\tools\deployment\nugets\Publish-NuGets.ps1 -Version 0.5.0 -Source $env:NUGET_SOURCE
 ```
 
 The publish tool builds into a version-and-timestamp-specific directory, validates exact
@@ -199,7 +199,7 @@ directory named in the failure receipt. Recover from those validated artifacts:
 
 ```powershell
 .\tools\deployment\nugets\Publish-NuGets.ps1 `
-  -Version 0.3.0 `
+  -Version 0.5.0 `
   -Source $env:NUGET_SOURCE `
   -PackageDirectory $candidateDirectory `
   -NoBuild `
